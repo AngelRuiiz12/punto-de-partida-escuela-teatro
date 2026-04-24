@@ -1,0 +1,72 @@
+<?php
+
+use App\Http\Controllers\PeriodoPagoController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AlumnoController;
+use App\Http\Controllers\PagoController;
+
+// Rutas individuales, no protegidas por autenticación.
+Route::post('/admin/login', [AdminController::class, 'logAdminIn']);
+Route::post('/login', [AlumnoController::class, 'logAlumnoIn']);
+Route::get('/health', function () {
+   return response()->json([
+       'message' => 'The application is running.'
+   ]);
+});
+
+/**
+ * Grupo de rutas solo accesibles a los alumnos.
+ * El permiso (ability) se asigna a la hora de inicio de sesión.
+ */
+Route::middleware(['auth:sanctum', 'ability:alumno'])->group(function () {
+
+    Route::get('/alumnotest', function () {
+       return response()->json([
+           "status" => "success"
+       ], 200);
+    });
+
+    // Donde los alumnos introducen pagos (manualmente para fase 1)
+    Route::post('/pagos/nuevo-pago', [PagoController::class, 'guardarNuevoPago']);
+
+    // Obtener pagos del alumno actual.
+    Route::get('/pagos/mis-pagos', [PagoController::class, 'consultarPagosUsuarioActual']);
+
+    // Consultar los datos del alumno actual.
+    Route::get('/alumno/datos', [AlumnoController::class, 'consultarDatosUsuarioActual']);
+
+});
+
+/**
+ * Grupo de rutas solo accesibles a los administradores.
+ * El permiso (ability) se asigna a la hora de inicio de sesión.
+ */
+Route::middleware(['auth:sanctum', 'ability:admin'])->group(function () {
+
+    // Añade el prefijo /periodos-pago a la URI de todas las rutas del grupo.
+    Route::group(['prefix' => 'periodos-pago'], function () {
+
+        Route::post('/', [PeriodoPagoController::class, 'create']); // Crear un nuevo periodo de pago.
+        Route::get('/', [PeriodoPagoController::class, 'index']); // Listar los periodos de pago existentes con paginación.
+        Route::put('/', [PeriodoPagoController::class, 'update']); // Actualizar periodos de pago existentes
+        Route::delete('/{id}', [PeriodoPagoController::class, 'delete']);
+
+    });
+
+    Route::get('/alumnos', [AlumnoController::class, 'index']); // Listar todos los alumnos con paginación.
+    Route::post('/alumnos/grupos/asociar', [AlumnoController::class, 'asociarAlumnoConGrupo']);
+
+    // Rutas para gestión de pagos
+    Route::get('/pagos', [PagoController::class, 'listarTodosLosPagos']); // Listar todos los pagos realizados por alumnos.
+
+    // Ruta para cambiar estado (PENDIENTE, VALIDADO, RECHAZADO) de los pagos.
+    Route::post('/pagos/cambiar-estado', [PagoController::class, 'cambiarEstadoPago']);
+
+    Route::get('/admintest', function () {
+        return response()->json([
+            "status" => "success"
+        ]);
+    });
+
+});
