@@ -13,10 +13,22 @@ Para usar estos endpoints, inicia sesión como un administrador, mira la documen
 Haz una petición `POST` al `/api/periodos-pago` con un cuerpo parecido a lo siguiente:
 ````json
 {
-    "fecha_inicio": "2027-01-01",
-    "fecha_final": "2027-01-31"
+    "fecha_inicio": "2027-04-01",
+    "fecha_final": "2027-04-30"
 }
 ````
+
+La respuesta será parecido a esto en caso de que todo vaya correcto:
+```json
+{
+    "status": "success",
+    "periodo": {
+        "fecha_inicio": "2027-04-01T00:00:00Z",
+        "fecha_final": "2027-04-30T23:59:59Z",
+        "id_periodo": 8
+    }
+}
+```
 
 ### Consultar los periodos
 
@@ -25,7 +37,7 @@ Haz una petición `GET` al `/api/periodos-pago`, **no hace falta parámetros par
 http://localhost:8000/api/periodos-pago?page=2
 ```
 
-La respuesta contendrá los periodos con un monton de detalles más sobre la paginación, como verás aquí:
+La respuesta contendrá los periodos (array "data") y muchos detalles más sobre la paginación, como verás aquí:
 ```json
 {
     "data": [
@@ -50,35 +62,27 @@ La respuesta contendrá los periodos con un monton de detalles más sobre la pag
         "last": "http://localhost:8000/api/periodos-pago?page=1",
         "prev": null,
         "next": null
-    },
-    "meta": {
-        "current_page": 1,
-        "from": 1,
-        "last_page": 1,
-        "links": [
-            {
-                "url": null,
-                "label": "&laquo; Previous",
-                "page": null,
-                "active": false
-            },
-            {
-                "url": "http://localhost:8000/api/periodos-pago?page=1",
-                "label": "1",
-                "page": 1,
-                "active": true
-            },
-            {
-                "url": null,
-                "label": "Next &raquo;",
-                "page": null,
-                "active": false
-            }
-        ],
-        "path": "http://localhost:8000/api/periodos-pago",
-        "per_page": 15,
-        "to": 3,
-        "total": 3
     }
 }
 ```
+
+### Actualizar un periodo
+
+Haz una petición ``PUT`` al `/api/periodos-pago` con el siguiente cuerpo (cambiando el ID por el del periodo que quieres modificar):
+````json
+{
+    "id_periodo" : 100,
+    "fecha_inicio" : "2026-01-01",
+    "fecha_final" : "2026-01-31"
+}
+````
+
+La respuesta será igual que la de crear un periodo, pero con los datos actualizados.
+
+### Eliminar 
+
+Haz una petición `DELETE` al `/api/periodos-pago/{id-del-periodo}` sustituyendo esa última parte por el ID del periodo que quieres eliminar.
+
+No hace falta cuerpo, y la respuesta solo contiene `"status" : "success"` en caso de que funcione correctamente.
+
+

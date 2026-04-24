@@ -15,6 +15,13 @@ Route::get('/health', function () {
    ]);
 });
 
+// Rutas accesibles a cualquier usuario autenticado, sea alumno o admin.
+Route::middleware(['auth:sanctum'])->group(function () {
+
+    Route::get('/', [PeriodoPagoController::class, 'index']); // Listar los periodos de pago existentes con paginación.
+
+});
+
 /**
  * Grupo de rutas solo accesibles a los alumnos.
  * El permiso (ability) se asigna a la hora de inicio de sesión.
@@ -48,7 +55,6 @@ Route::middleware(['auth:sanctum', 'ability:admin'])->group(function () {
     Route::group(['prefix' => 'periodos-pago'], function () {
 
         Route::post('/', [PeriodoPagoController::class, 'create']); // Crear un nuevo periodo de pago.
-        Route::get('/', [PeriodoPagoController::class, 'index']); // Listar los periodos de pago existentes con paginación.
         Route::put('/', [PeriodoPagoController::class, 'update']); // Actualizar periodos de pago existentes
         Route::delete('/{id}', [PeriodoPagoController::class, 'delete']);
 
