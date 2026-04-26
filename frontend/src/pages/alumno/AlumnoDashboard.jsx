@@ -68,6 +68,7 @@ const styles = {
     minHeight: "100vh",
     backgroundColor: "#f0f2f5",
     fontFamily: "'Segoe UI', sans-serif",
+    color: "#2d3436", 
   },
   topBar: {
     background: "#1abc9c",
@@ -87,7 +88,13 @@ const styles = {
     cursor: "pointer",
   },
   container: { maxWidth: "1000px", margin: "0 auto", padding: "40px 20px" },
-  welcome: { marginBottom: "30px" },
+  welcome: {
+    marginBottom: "30px",
+    textAlign: "center", 
+    padding: "20px 0", 
+    color: "#2d3436", 
+    backgroundColor: "transparent", 
+  },
   grid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "25px" },
   infoCard: {
     background: "white",
@@ -95,6 +102,7 @@ const styles = {
     borderRadius: "15px",
     boxShadow: "0 10px 20px rgba(0,0,0,0.05)",
     textAlign: "center",
+    color: "#2d3436", 
   },
   iconBox: { fontSize: "2.5rem", marginBottom: "15px" },
   statusBadge: {
@@ -106,7 +114,7 @@ const styles = {
     fontWeight: "bold",
     margin: "10px 0",
   },
-  smallText: { color: "#95a5a6", fontSize: "0.85rem" },
+  smallText: { color: "#636e72", fontSize: "0.85rem" },
   groupName: {
     fontSize: "1.2rem",
     fontWeight: "bold",
@@ -119,9 +127,15 @@ const styles = {
     padding: "25px",
     borderRadius: "15px",
     boxShadow: "0 10px 20px rgba(0,0,0,0.05)",
+    color: "#2d3436",
   },
   profileDetails: { display: "flex", gap: "40px", marginTop: "15px" },
-  field: { display: "flex", flexDirection: "column", gap: "5px" },
+  field: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "5px",
+    color: "#2d3436",
+  },
 };
 
 export default AlumnoDashboard;

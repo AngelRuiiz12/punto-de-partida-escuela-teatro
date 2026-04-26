@@ -103,12 +103,15 @@ const styles = {
   navItem: {
     background: "none",
     border: "none",
-    color: "#bdc3c7",
+    color: "#ecf0f1", 
     textAlign: "left",
     padding: "12px",
     cursor: "pointer",
     borderRadius: "8px",
     transition: "0.3s",
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
   },
   navItemActive: {
     background: "#3498db",
@@ -129,18 +132,25 @@ const styles = {
     cursor: "pointer",
     fontWeight: "bold",
   },
-  main: { flex: 1, padding: "40px" },
+  main: {
+    flex: 1,
+    padding: "40px",
+    backgroundColor: "#f8f9fa",
+  },
   header: {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: "30px",
+    color: "#2d3436",
   },
   userBadge: {
     background: "white",
     padding: "10px 20px",
     borderRadius: "30px",
     boxShadow: "0 2px 5px rgba(0,0,0,0.05)",
+    color: "#2d3436",
+    border: "1px solid #dfe6e9",
   },
   statsGrid: {
     display: "grid",
