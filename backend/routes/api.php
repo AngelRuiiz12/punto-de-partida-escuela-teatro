@@ -5,10 +5,12 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AlumnoController;
 use App\Http\Controllers\PagoController;
+use App\Http\Controllers\LoginController;
 
 // Rutas individuales, no protegidas por autenticación.
+Route::post('/login', [LoginController::class, 'login']);
 Route::post('/admin/login', [AdminController::class, 'logAdminIn']);
-Route::post('/login', [AlumnoController::class, 'logAlumnoIn']);
+Route::post('/alumno/login', [AlumnoController::class, 'logAlumnoIn']);
 Route::get('/health', function () {
    return response()->json([
        'message' => 'The application is running.'

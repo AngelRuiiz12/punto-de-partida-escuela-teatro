@@ -1,53 +1,72 @@
-import { useState } from 'react';
-import api from '../api/axios';
-import { useNavigate } from 'react-router-dom';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../api/axios";
 
 const Login = () => {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
-    const handleLogin = async (e) => {
-        e.preventDefault();
-        try {
-            // 1. Laravel Sanctum requiere pedir el token CSRF primero
-            await api.get('/csrf-cookie'); 
-            
-            // 2. Enviamos las credenciales
-            const response = await api.post('/login', { email, password });
-            
-            const user = response.data.user;
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
 
-            // 3. Redirección basada en Rol
-            if (user.role === 'admin') {
-                navigate('/admin/dashboard');
-            } else {
-                navigate('/student/dashboard');
-            }
-        } catch (error) {
-            console.error("Error en el login", error.response?.data);
-            alert("Credenciales incorrectas");
-        }
-    };
+    try {
+      // 1. Necesario para Sanctum (Back-end Laravel)
+      await api.get("/sanctum/csrf-cookie");
 
-    return (
-        <div className="login-container">
-            <form onSubmit={handleLogin}>
-                <h2>Academia de Teatro - Login</h2>
-                <input 
-                    type="email" 
-                    placeholder="Correo" 
-                    onChange={(e) => setEmail(e.target.value)} 
-                />
-                <input 
-                    type="password" 
-                    placeholder="Contraseña" 
-                    onChange={(e) => setPassword(e.target.value)} 
-                />
-                <button type="submit">Entrar</button>
-            </form>
+      // 2. Intento de login
+      const response = await api.post("/api/login", { email, password });
+      const { role, user } = response.data;
+
+      console.log("Login exitoso:", user);
+
+      // 3. Redirección por lógica de rol
+      if (role === "admin") {
+        navigate("/admin/dashboard");
+      } else {
+        navigate("/alumno/dashboard");
+      }
+    } catch (err) {
+      console.error(err);
+      setError("Credenciales incorrectas o error de servidor.");
+    }
+  };
+
+  return (
+    <div style={{ padding: "20px", maxWidth: "400px", margin: "0 auto" }}>
+      <h2>Acceso Academia de Teatro</h2>
+
+      <form onSubmit={handleSubmit}>
+        <div style={{ marginBottom: "10px" }}>
+          <label>Correo Electrónico:</label>
+          <br />
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </div>
-    );
+
+        <div style={{ marginBottom: "10px" }}>
+          <label>Contraseña:</label>
+          <br />
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+
+        {error && <p style={{ color: "red" }}>{error}</p>}
+
+        <button type="submit">Entrar</button>
+      </form>
+    </div>
+  );
 };
 
 export default Login;

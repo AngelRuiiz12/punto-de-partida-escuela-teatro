@@ -25,3 +25,8 @@
 - [x] Crear funcionalidad para que los admins puedan cambiar el estado de pagos de PENDIENTE a VALIDADO/RECHAZADO manualmente.
 - [x] Crear funcionalidad para que los admins puedan listar todos los alumnos.
 - [x] Crear funcionalidad para que administradores puedan relacionar alumnos con grupos.
+
+
+
+cuentas de prueba ADMIN: email - admin@admin.com / contraseña: 123456
+cuentas de prueba ALUMNO: email - alumno@test.com / contraseña: 123456
