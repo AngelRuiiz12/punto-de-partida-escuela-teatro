@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import {NavLink, Outlet, useNavigate} from "react-router-dom";
 
 const AlumnoDashboard = () => {
+
   const [alumnoData, setAlumnoData] = useState(null);
   const navigate = useNavigate();
 
@@ -16,126 +17,101 @@ const AlumnoDashboard = () => {
   };
 
   return (
-    <div style={styles.wrapper}>
-      <header style={styles.topBar}>
-        <div style={styles.brand}>🎭 Escuela de Teatro</div>
-        <button onClick={handleLogout} style={styles.logoutLink}>
-          Cerrar Sesión
-        </button>
-      </header>
-
-      <main style={styles.container}>
-        <section style={styles.welcome}>
-          <h1>¡Hola, {alumnoData?.nombre}! 👋</h1>
-          <p>Aquí tienes el estado de tus clases y pagos.</p>
-        </section>
-
-        <div style={styles.grid}>
-          <div style={styles.infoCard}>
-            <div style={styles.iconBox}>💰</div>
-            <h3>Mi Estado de Pago</h3>
-            <div style={styles.statusBadge}>PAGADO - ABRIL</div>
-            <p style={styles.smallText}>Próximo recibo: 1 de Mayo</p>
-          </div>
-
-          <div style={styles.infoCard}>
-            <div style={styles.iconBox}>🎭</div>
-            <h3>Mi Grupo</h3>
-            <p style={styles.groupName}>Grupo Adultos - Avanzado</p>
-            <p style={styles.smallText}>Lunes y Miércoles de 19:00 a 21:00</p>
-          </div>
-
-          <div style={styles.wideCard}>
-            <h3>Información de Perfil</h3>
-            <div style={styles.profileDetails}>
-              <div style={styles.field}>
-                <span>Email:</span> <strong>{alumnoData?.email}</strong>
-              </div>
-              <div style={styles.field}>
-                <span>Teléfono:</span>{" "}
-                <strong>{alumnoData?.telefono || "No registrado"}</strong>
-              </div>
-            </div>
-          </div>
+      <div style={styles.container}>
+        {/* SIDEBAR */}
+        <div style={styles.sidebar}>
+          <h2 style={styles.sidebarTitle}>{alumnoData?.nombre || 'Usuario sin nombre'}</h2>
+          <NavLink to="" style={styles.sidebarLink} className="alumnoNavLink">🏠 Inicio</NavLink>
+          <NavLink to="perfil" style={styles.sidebarLink} className="alumnoNavLink">👤 Ver perfil</NavLink>
+          <NavLink to="realizados" style={styles.sidebarLink} className="alumnoNavLink">💳 Pagos realizados</NavLink>
+          <NavLink to="pendientes" style={styles.sidebarLink} className="alumnoNavLink">⏳ Pagos pendientes</NavLink>
+          <NavLink to="nuevo" style={styles.sidebarLink} className="alumnoNavLink">➕ Nuevo pago</NavLink>
+          <button onClick={handleLogout} style={styles.logoutBtn}>
+            Cerrar Sesión
+          </button>
         </div>
-      </main>
-    </div>
+
+        {/* CONTENIDO */}
+        <div style={styles.content}>
+          <h1>Bienvenido {alumnoData?.nombre + ' ' + alumnoData?.apellidos || 'Usuario sin nombre'}</h1>
+          <Outlet />
+        </div>
+      </div>
   );
-};
+}
 
 const styles = {
-  wrapper: {
-    minHeight: "100vh",
-    backgroundColor: "#f0f2f5",
-    fontFamily: "'Segoe UI', sans-serif",
-    color: "#2d3436", 
+  container: {
+    display: 'flex',
+    height: '100vh',
+    fontFamily: "'Segoe UI', Tahoma, sans-serif",
+    backgroundColor: '#f5f7fb',
   },
-  topBar: {
-    background: "#1abc9c",
-    color: "white",
-    padding: "15px 50px",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
+  sidebar: {
+    width: '240px',
+    backgroundColor: '#aa2c2c',
+    color: 'white',
+    padding: '20px',
+    display: 'flex',
+    flexDirection: 'column',
   },
-  brand: { fontSize: "1.3rem", fontWeight: "bold" },
-  logoutLink: {
-    background: "none",
-    border: "1px solid white",
+  sidebarTitle: {
+    marginBottom: '30px',
+    fontSize: '1.5rem',
+  },
+  sidebarLink: {
+    display: 'block',
+    textDecoration: 'none',
+    color: 'white',
+    padding: '12px',
+    borderRadius: '8px',
+    marginBottom: '10px',
+    fontSize: '18px',
+    transition: 'background-color 0.2s',
+  },
+  content: {
+    flex: 1,
+    padding: '30px',
+    overflowY: 'auto',
+  },
+  card: {
+    background: 'white',
+    padding: '20px',
+    borderRadius: '12px',
+    boxShadow: '0 4px 10px rgba(0,0,0,0.08)',
+    marginTop: '20px',
+  },
+  label: {
+    display: 'block',
+    marginTop: '15px',
+    fontWeight: 'bold',
+  },
+  input: {
+    width: '100%',
+    padding: '10px',
+    marginTop: '5px',
+    borderRadius: '8px',
+    border: '1px solid #ccc',
+    boxSizing: 'border-box',
+  },
+  saveButton: {
+    marginTop: '20px',
+    padding: '12px 20px',
+    backgroundColor: '#aa2c2c',
+    color: 'white',
+    border: 'none',
+    borderRadius: '8px',
+    cursor: 'pointer',
+  }, logoutBtn: {
+    background: "#e74c3c",
     color: "white",
-    padding: "5px 15px",
-    borderRadius: "5px",
+    border: "none",
+    padding: "12px",
+    borderRadius: "8px",
     cursor: "pointer",
-  },
-  container: { maxWidth: "1000px", margin: "0 auto", padding: "40px 20px" },
-  welcome: {
-    marginBottom: "30px",
-    textAlign: "center", 
-    padding: "20px 0", 
-    color: "#2d3436", 
-    backgroundColor: "transparent", 
-  },
-  grid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "25px" },
-  infoCard: {
-    background: "white",
-    padding: "25px",
-    borderRadius: "15px",
-    boxShadow: "0 10px 20px rgba(0,0,0,0.05)",
-    textAlign: "center",
-    color: "#2d3436", 
-  },
-  iconBox: { fontSize: "2.5rem", marginBottom: "15px" },
-  statusBadge: {
-    background: "#d5f5e3",
-    color: "#27ae60",
-    padding: "8px 20px",
-    borderRadius: "20px",
-    display: "inline-block",
     fontWeight: "bold",
-    margin: "10px 0",
-  },
-  smallText: { color: "#636e72", fontSize: "0.85rem" },
-  groupName: {
-    fontSize: "1.2rem",
-    fontWeight: "bold",
-    margin: "10px 0",
-    color: "#2c3e50",
-  },
-  wideCard: {
-    gridColumn: "span 2",
-    background: "white",
-    padding: "25px",
-    borderRadius: "15px",
-    boxShadow: "0 10px 20px rgba(0,0,0,0.05)",
-    color: "#2d3436",
-  },
-  profileDetails: { display: "flex", gap: "40px", marginTop: "15px" },
-  field: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "5px",
-    color: "#2d3436",
-  },
+    marginTop: 'auto',
+  }
 };
 
 export default AlumnoDashboard;

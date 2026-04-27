@@ -5,6 +5,10 @@ import AlumnoDashboard from './pages/alumno/AlumnoDashboard';
 import AlumnosSeccion from "./components/AlumnosSeccion.jsx";
 import PagosSeccion from "./components/PagosSeccion.jsx";
 import FacturacionSeccion from "./components/FacturacionSeccion.jsx";
+import PerfilSeccion from "./components/PerfilSeccion.jsx";
+import PagosRealizadosSeccion from "./components/PagosRealizadosSeccion.jsx";
+import PagosPendientesSeccion from "./components/PagosPendientesSeccion.jsx";
+import NuevoPagoSeccion from "./components/NuevoPagoSeccion.jsx";
 
 function App() {
   return (
@@ -16,7 +20,12 @@ function App() {
             <Route path="pagos" element={<PagosSeccion />} />
             <Route path="facturacion" element={<FacturacionSeccion />} />
         </Route>
-        <Route path="/alumno/dashboard" element={<AlumnoDashboard />} />
+        <Route path="/alumno/dashboard" element={<AlumnoDashboard />}>
+            <Route path="perfil" element={<PerfilSeccion />} />
+            <Route path="realizados" element={<PagosRealizadosSeccion/>} />
+            <Route path="pendientes" element={<PagosPendientesSeccion/>} />
+            <Route path="nuevo" element={<NuevoPagoSeccion/>} />
+        </Route>
         <Route path="/" element={<Navigate to="/login" />} />
       </Routes>
     </Router>

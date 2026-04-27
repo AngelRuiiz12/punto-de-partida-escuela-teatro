@@ -21,10 +21,10 @@ const AdminPanel = () => {
 
         <div style={styles.sidebar}>
           <h1 style={styles.sidebarTitle}>{ adminData?.nombre_usuario || 'Admin sin nombre' }</h1>
-          <NavLink style={styles.sidebarButton} to={''}>🏠 Inicio</NavLink>
-          <NavLink style={styles.sidebarButton} to={'alumnos'}>👥 Alumnos</NavLink>
-          <NavLink style={styles.sidebarButton} to={'pagos'}>💳 Pagos</NavLink>
-          <NavLink style={styles.sidebarButton} to={'facturacion'}>📄 Facturación</NavLink>
+          <NavLink style={styles.sidebarButton} className={'adminNavLink'} to={''}>🏠 Inicio</NavLink>
+          <NavLink style={styles.sidebarButton} className={'adminNavLink'} to={'alumnos'}>👥 Alumnos</NavLink>
+          <NavLink style={styles.sidebarButton} className={'adminNavLink'} to={'pagos'}>💳 Pagos</NavLink>
+          <NavLink style={styles.sidebarButton} className={'adminNavLink'} to={'facturacion'}>📄 Facturación</NavLink>
           <button onClick={handleLogout} style={styles.logoutBtn}>
             Cerrar Sesión
           </button>
