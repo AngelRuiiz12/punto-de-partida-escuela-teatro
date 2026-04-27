@@ -1,4 +1,5 @@
-<p align="center"><img src="logo.png" alt="Logo punto de partida"></p>
+<div style="width: 100%; background-color: white; padding: 8px;"><p align="center"><img src="logo.png" alt="Logo punto de partida"></p>
+</div>
 
 # Sistema pagos punto de partida FFE GS01
 
