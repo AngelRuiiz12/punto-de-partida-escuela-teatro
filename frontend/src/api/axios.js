@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: 'http://backend.test', // Tu URL de backend
+    baseURL: import.meta.env.VITE_BACKEND_BASE_URL,
 });
 
 // Interceptor para agregar el token a cada solicitud

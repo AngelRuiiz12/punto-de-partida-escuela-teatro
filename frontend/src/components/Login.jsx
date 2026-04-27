@@ -6,6 +6,7 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -25,11 +26,21 @@ const Login = () => {
 
       navigate(`/${role}/dashboard`);
     } catch (error) {
-      console.error("Error en el login", error.response?.data);
-      alert(
-        error.response?.data?.message ||
-          "Credenciales incorrectas o error en el servidor",
-      );
+
+      if (error.response) {
+
+        if (error.response.status !== 500) {
+
+          setError(error.response.data.message);
+
+        } else {
+
+          setError('Error en el servidor.');
+
+        }
+
+      }
+
     }
   };
 
@@ -67,6 +78,13 @@ const Login = () => {
                 Administrador
               </button>
             </div>
+
+            {/* Mensaje de error en la página en vez de un alert. */}
+            { error && (
+                <p style={styles.error}>
+                  {error}
+                </p>
+            )}
 
             {/* Inputs con Iconos (Simulados) */}
             <div style={styles.inputGroup}>
@@ -284,6 +302,12 @@ const styles = {
     textAlign: "center",
     marginTop: "20px",
   },
+
+  error: {
+    color: "red",
+    fontSize: "1.2rem",
+    textAlign: "center",
+  }
 };
 
 export default Login;
