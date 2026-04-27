@@ -1,4 +1,4 @@
-import { useState } from "react";
+import {useEffect, useState} from "react";
 import api from "../api/axios";
 import { useNavigate } from "react-router-dom";
 
@@ -8,6 +8,16 @@ const Login = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+
+  // Si ya está autenticado.
+  useEffect(() => {
+    if (localStorage.getItem("token") &&
+        localStorage.getItem("user_data") &&
+        localStorage.getItem("user_role")) {
+
+      navigate("/" + localStorage.getItem("user_role") + "/dashboard");
+    }
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
