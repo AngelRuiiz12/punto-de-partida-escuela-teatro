@@ -6,9 +6,11 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AlumnoController;
 use App\Http\Controllers\PagoController;
 
+
 // Rutas individuales, no protegidas por autenticación.
-Route::post('/admin/login', [AdminController::class, 'logAdminIn']);
-Route::post('/login', [AlumnoController::class, 'logAlumnoIn']);
+
+Route::post('/login', [AlumnoController::class, 'logAlumnoIn']); // Ruta para alumnos
+Route::post('/admin/login', [AdminController::class, 'logAdminIn']); // Ruta para admins
 Route::get('/health', function () {
    return response()->json([
        'message' => 'The application is running.'
