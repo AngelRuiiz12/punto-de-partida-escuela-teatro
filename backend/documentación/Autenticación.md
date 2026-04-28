@@ -43,6 +43,17 @@ Por ejemplo:
 Bearer 9|RlkF9PxWl2b7BcS2K9iiV2jiK98uWltaQ4wXL4fOf34a8e25
 ```
 
+Para optimizar el desarrollo, utilizamos un **interceptor de Axios** que recupera el token del almacenamiento local (localstorage) y lo inyecta en cada petición saliente de forma transparente:
+```
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+});
+```
+
 Si el usuario que ha iniciado sesión tiene permiso para acceder a ese endpoint, pues va a recibir una respuesta buena.
 
 En caso de que no tenga permiso, va a recibir un error 403 con un cuerpo json explicándolo.
