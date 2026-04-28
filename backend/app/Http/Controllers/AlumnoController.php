@@ -54,7 +54,7 @@ class AlumnoController extends Controller
      */
     public function index(): AlumnoCollection
     {
-        $alumnos = Alumno::paginate();
+        $alumnos = Alumno::paginate(10);
 
         return new AlumnoCollection($alumnos);
 
