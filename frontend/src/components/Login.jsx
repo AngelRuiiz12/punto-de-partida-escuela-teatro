@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../api/axios";
 import { useNavigate } from "react-router-dom";
+import logo from '../assets/logo.png';
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -8,6 +9,17 @@ const Login = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+
+  // Si ya está autenticado.
+  useEffect(() => {
+    if (
+      localStorage.getItem("token") &&
+      localStorage.getItem("user_data") &&
+      localStorage.getItem("user_role")
+    ) {
+      navigate("/" + localStorage.getItem("user_role") + "/dashboard");
+    }
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -26,21 +38,13 @@ const Login = () => {
 
       navigate(`/${role}/dashboard`);
     } catch (error) {
-
       if (error.response) {
-
         if (error.response.status !== 500) {
-
           setError(error.response.data.message);
-
         } else {
-
-          setError('Error en el servidor.');
-
+          setError("Error en el servidor.");
         }
-
       }
-
     }
   };
 
@@ -48,12 +52,10 @@ const Login = () => {
     <div style={styles.pageWrapper}>
       <div style={styles.loginContainer}>
         {/* Panel de Marca/Bienvenida */}
-        <div style={styles.brandPanel}>
-          <div style={styles.logoCircle}>🎭</div>
-          <h1 style={styles.brandTitle}>
-            Escuela <br /> de Teatro
-          </h1>
-          <p style={styles.brandSubtitle}>Accede a tu panel personal</p>
+        <div style={styles.leftPanel}>
+          {/* Sustituimos el texto por la imagen del logo */}
+          <img src={logo} alt="Punto de Partida" style={styles.logoImg} />
+          <p style={styles.subtitle}>Accede a tu panel personal</p>
         </div>
 
         {/* Panel de Formulario */}
@@ -80,11 +82,7 @@ const Login = () => {
             </div>
 
             {/* Mensaje de error en la página en vez de un alert. */}
-            { error && (
-                <p style={styles.error}>
-                  {error}
-                </p>
-            )}
+            {error && <p style={styles.error}>{error}</p>}
 
             {/* Inputs con Iconos (Simulados) */}
             <div style={styles.inputGroup}>
@@ -162,35 +160,33 @@ const styles = {
     overflow: "hidden", // Para que el redondeo corte el panel lateral
   },
   // Panel Izquierdo (Marca)
-  brandPanel: {
+  leftPanel: {
     flex: 1,
-    background: `linear-gradient(135deg, #2c3e50 0%, #4a69bd 100%)`,
+    background: "linear-gradient(135deg, #fab9b9 0%, #b65b5b 100%)",
     color: "white",
-    padding: "60px",
     display: "flex",
     flexDirection: "column",
     justifyContent: "center",
-    alignItems: "flex-start",
+    alignItems: "center",
+    padding: "40px",
   },
-  logoCircle: {
-    fontSize: "3rem",
-    background: "rgba(255,255,255,0.1)",
-    padding: "15px",
-    borderRadius: "50%",
-    marginBottom: "30px",
+  logoImg: {
+    width: "100%", // Se ajusta al ancho del panel
+    maxWidth: "220px", // Para que no sea gigante
+    height: "auto",
+    marginBottom: "20px",
+    // Esto ayuda si el logo tiene fondo blanco y quieres que destaque
+    filter: "drop-shadow(2px 4px 8px rgba(0,0,0,0.2))",
   },
-  brandTitle: {
-    margin: 0,
-    fontSize: "2.5rem",
-    fontWeight: "bold",
-    lineHeight: "1.2",
+  subtitle: {
+    fontSize: "1.1rem",
+    opacity: 0.9,
   },
-  brandSubtitle: {
-    color: "rgba(255,255,255,0.7)",
-    marginTop: "10px",
-    fontSize: "1rem",
+  logo: {
+    width: "250px", // Tamaño ajustado para que se vea bien
+    height: "auto",
+    filter: "drop-shadow(0px 4px 6px rgba(0,0,0,0.1))", // Un poco de sombra para resaltar
   },
-
   // Panel Derecho (Formulario)
   formPanel: {
     flex: 1.2,
@@ -263,7 +259,7 @@ const styles = {
     border: `1px solid ${colors.border}`,
     backgroundColor: colors.white,
     fontSize: "1rem",
-    color: "#2d3436", 
+    color: "#2d3436",
     transition: "border-color 0.3s",
     outline: "none",
   },
@@ -307,7 +303,7 @@ const styles = {
     color: "red",
     fontSize: "1.2rem",
     textAlign: "center",
-  }
+  },
 };
 
 export default Login;
