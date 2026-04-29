@@ -10,6 +10,11 @@ const AlumnoDashboard = () => {
 
   useEffect(() => {
     const fetchData = async () => {
+
+      // Usar datos locales de localstorage hasta que cargue la API para que no salga undefined.
+      const cachedUserData = JSON.parse(localStorage.getItem("user_data"));
+      setAlumnoData(cachedUserData);
+
       try {
         const token = localStorage.getItem("token");
         if (!token) {
