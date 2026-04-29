@@ -12,7 +12,8 @@ Realiza una petición `POST` al `/api/pagos/nuevo-pago` con un cuerpo parecido a
     "id_periodo" : 5,
     "importe" : 185.50,
     "metodo_pago" : "METALICO",
-    "tipo_pago" : "MENSUAL"
+    "tipo_pago" : "MENSUAL",
+    "id_grupo" : 1
 }
 ```
 
@@ -30,7 +31,8 @@ La respuesta será algo parecido a esto:
         "estado": "PENDIENTE",
         "metodo_pago": "METALICO",
         "tipo_pago": "MENSUAL",
-        "id_pago": 4
+        "id_pago": 4,
+        "id_grupo": 1
     }
 }
 ````
@@ -91,6 +93,14 @@ Ordenado por fecha (más reciente primero).
 
 Realiza una petición `GET` al `/api/pagos`, sin cuerpo, pero con parámetros de paginación como `?page=2` en la URL si quieres avanzar.
 
+Para este endpoint también hay varios filtros opcionales que puedes combinar como quieras:
+
+- `id_grupo`
+- `id_alumno`
+- `id_periodo_pago`
+- `estado` (pendiente / validado / rechazado)
+- `tipo_pago` (anual / mensual)
+
 La respuesta se parece a esto:
 ````json
 {
@@ -108,7 +118,8 @@ La respuesta se parece a esto:
                 "id_periodo": 5,
                 "fecha_inicio": "2027-01-01",
                 "fecha_final": "2027-01-30"
-            }
+            },
+            "id_grupo" : 1
         },
         {
             "id_pago": 3,
@@ -123,7 +134,8 @@ La respuesta se parece a esto:
                 "id_periodo": 5,
                 "fecha_inicio": "2027-01-01",
                 "fecha_final": "2027-01-30"
-            }
+            },
+            "id_grupo" : 2
         }
     ],
     "links": {

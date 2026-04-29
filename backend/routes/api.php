@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\GrupoController;
 use App\Http\Controllers\PeriodoPagoController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
@@ -22,6 +23,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     Route::get('/', [PeriodoPagoController::class, 'index']); // Listar los periodos de pago existentes con paginación.
 
+    Route::get('/grupos', [GrupoController::class, 'index']);
 });
 
 /**

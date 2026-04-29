@@ -17,7 +17,8 @@ class Pago extends Model {
         'fecha',
         'metodo_pago',
         'tipo_pago',
-        'estado'
+        'estado',
+        'id_grupo'
     ];
 
     protected $hidden = [
