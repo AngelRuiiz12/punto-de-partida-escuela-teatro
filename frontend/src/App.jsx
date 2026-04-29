@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Login from './components/Login';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AlumnoDashboard from './pages/alumno/AlumnoDashboard';
+import InicioSeccion from "./components/InicioSeccion.jsx";
 import AlumnosSeccion from "./components/AlumnosSeccion.jsx";
 import PagosSeccion from "./components/PagosSeccion.jsx";
 import FacturacionSeccion from "./components/FacturacionSeccion.jsx";
@@ -21,6 +22,7 @@ function App() {
             <Route path="facturacion" element={<FacturacionSeccion />} />
         </Route>
         <Route path="/alumno/dashboard" element={<AlumnoDashboard />}>
+            <Route path="" element={<InicioSeccion />} />
             <Route path="perfil" element={<PerfilSeccion />} />
             <Route path="realizados" element={<PagosRealizadosSeccion/>} />
             <Route path="pendientes" element={<PagosPendientesSeccion/>} />
