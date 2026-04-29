@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AsociarUsuarioConGrupoRequest;
 use App\Http\Requests\LoginRequest;
+use App\Http\Requests\UpdateAlumnoRequest;
 use App\Http\Resources\AlumnoCollection;
 use App\Http\Resources\AlumnoResource;
 use App\Models\Alumno;
@@ -87,6 +88,16 @@ class AlumnoController extends Controller
         $alumno = Alumno::findOrFail(Auth::id());
 
         return new AlumnoResource($alumno);
+    }
+
+    public function actualizarDatosAlumnoActual(UpdateAlumnoRequest $req): JsonResource {
+
+        $alumno = Alumno::findOrFail(Auth::id());
+
+        $alumno->update($req->all());
+
+        return new AlumnoResource($alumno);
+
     }
 
 }
