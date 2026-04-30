@@ -21,7 +21,7 @@ Route::get('/health', function () {
 // Rutas accesibles a cualquier usuario autenticado, sea alumno o admin.
 Route::middleware(['auth:sanctum'])->group(function () {
 
-    Route::get('/', [PeriodoPagoController::class, 'index']); // Listar los periodos de pago existentes con paginación.
+    Route::get('/periodos-pago', [PeriodoPagoController::class, 'index']); // Listar los periodos de pago existentes con paginación.
 
     Route::get('/grupos', [GrupoController::class, 'index']);
 });
