@@ -71,6 +71,8 @@ class PagoController extends Controller
             ->when($req->tipo_pago, function (Builder $query, $tipo_pago) {
                 $query->where('tipo_pago', strtoupper($tipo_pago));
             })
+            ->orderByDesc('fecha')
+            ->orderByDesc('id_pago')
             ->paginate(10);
 
         return PagoResource::collection($pagos);
