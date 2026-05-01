@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CambiarEstadoPagoRequest;
 use App\Http\Requests\CreatePagoRequest;
 use App\Http\Resources\PagoResource;
+use App\Models\Alumno;
 use App\Models\Pago;
 use App\Models\PeriodoPago;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -43,38 +43,41 @@ class PagoController extends Controller
      */
     public function listarTodosLosPagos(Request $req)
     {
-        /*
-        $pagos = Pago::with(['alumno', 'periodoPago'])
-            ->orderBy('fecha', 'desc')
-            ->paginate(15);
+        $ids_alumnos = [];
 
-        return PagoResource::collection($pagos);*/
+        if ($req->apellido) {
+            $ids_alumnos = Alumno::where('apellidos', 'LIKE', $req->apellido . "%")
+                ->pluck('id_alumno')
+                ->toArray();
+
+            if (count($ids_alumnos) == 0) {
+                return pagoResource::collection([]);
+            }
+        }
 
         $pagos = Pago::query()
-            // Si hay filtro por id_grupo, aplícalo.
-            ->when($req->id_grupo, function (Builder $query, $id_grupo) {
+            ->when($req->id_grupo, function ($query, $id_grupo) {
                 $query->where('id_grupo', $id_grupo);
             })
-            // Si hay filtro por id_alumno, aplícalo.
-            ->when($req->id_alumno, function (Builder $query, $id_alumno) {
+            ->when($req->id_alumno, function ($query, $id_alumno) {
                 $query->where('id_alumno', $id_alumno);
             })
-            // Si hay filtro por periodo pago, aplícalo.
-            ->when($req->id_periodo_pago, function (Builder $query, $id_periodo_pago) {
-                $query->where('id_periodo', $id_periodo_pago);
+            ->when($req->id_periodo, function ($query, $id_periodo) {
+                $query->where('id_periodo', $id_periodo);
             })
-            // Si hay filtro por estado, aplícalo. (PENDIENTE, VALIDADO, RECHAZADO)
-            ->when($req->estado, function (Builder $query, $estado) {
+            ->when($req->estado, function ($query, $estado) {
                 $query->where('estado', strtoupper($estado));
             })
-            // Si hay filtro por tipo de pago, aplícalo. (METALICO, TARJETA, BIZUM, TRANSFERENCIA)
-            ->when($req->tipo_pago, function (Builder $query, $tipo_pago) {
-                $query->where('tipo_pago', strtoupper($tipo_pago));
+            ->when($req->metodo_pago, function ($query, $metodo_pago) {
+                $query->where('metodo_pago', strtoupper($metodo_pago));
             })
+            ->when(!empty($ids_alumnos), function ($query) use ($ids_alumnos) {
+                $query->whereIn('id_alumno', $ids_alumnos);
+            })
+            ->orderBy('fecha', 'desc')
             ->paginate(10);
 
         return PagoResource::collection($pagos);
-
     }
 
     /**
