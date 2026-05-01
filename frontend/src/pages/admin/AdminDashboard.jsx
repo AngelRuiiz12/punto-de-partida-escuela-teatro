@@ -1,15 +1,13 @@
-import { useEffect, useState } from "react";
-import {NavLink, Outlet, useNavigate} from "react-router-dom";
+import { useState } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 
 const AdminPanel = () => {
 
-  const [adminData, setAdminData] = useState(null);
-  const navigate = useNavigate();
-
-  useEffect(() => {
+  const [adminData] = useState(() => {
     const savedUser = localStorage.getItem("user_data");
-    if (savedUser) setAdminData(JSON.parse(savedUser));
-  }, []);
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
+  const navigate = useNavigate();
 
   const handleLogout = () => {
     localStorage.clear();
@@ -21,10 +19,47 @@ const AdminPanel = () => {
 
         <div style={styles.sidebar}>
           <h1 style={styles.sidebarTitle}>{ adminData?.nombre_usuario || 'Admin sin nombre' }</h1>
-          <NavLink style={styles.sidebarButton} className={'adminNavLink'} to={''}>🏠 Inicio</NavLink>
-          <NavLink style={styles.sidebarButton} className={'adminNavLink'} to={'alumnos'}>👥 Alumnos</NavLink>
-          <NavLink style={styles.sidebarButton} className={'adminNavLink'} to={'pagos'}>💳 Pagos</NavLink>
-          <NavLink style={styles.sidebarButton} className={'adminNavLink'} to={'facturacion'}>📄 Facturación</NavLink>
+          <NavLink
+            style={({ isActive }) => ({
+              ...styles.sidebarButton,
+              ...(isActive && styles.sidebarButtonActive),
+            })}
+            className={'adminNavLink'}
+            to={''}
+            end
+          >
+            🏠 Inicio
+          </NavLink>
+          <NavLink
+            style={({ isActive }) => ({
+              ...styles.sidebarButton,
+              ...(isActive && styles.sidebarButtonActive),
+            })}
+            className={'adminNavLink'}
+            to={'alumnos'}
+          >
+            👥 Alumnos
+          </NavLink>
+          <NavLink
+            style={({ isActive }) => ({
+              ...styles.sidebarButton,
+              ...(isActive && styles.sidebarButtonActive),
+            })}
+            className={'adminNavLink'}
+            to={'pagos'}
+          >
+            💳 Pagos
+          </NavLink>
+          <NavLink
+            style={({ isActive }) => ({
+              ...styles.sidebarButton,
+              ...(isActive && styles.sidebarButtonActive),
+            })}
+            className={'adminNavLink'}
+            to={'facturacion'}
+          >
+            📄 Facturación
+          </NavLink>
           <button onClick={handleLogout} style={styles.logoutBtn}>
             Cerrar Sesión
           </button>
@@ -72,6 +107,11 @@ const styles = {
     borderRadius: '6px',
     cursor: 'pointer',
     transition: '0.3s',
+  },
+  sidebarButtonActive: {
+    backgroundColor: "rgba(255, 255, 255, 0.25)",
+    fontWeight: "700",
+    boxShadow: "inset 0 2px 4px rgba(0, 0, 0, 0.1)",
   },
   content: {
     flexGrow: 1,

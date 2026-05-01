@@ -3,6 +3,7 @@ import Login from './components/Login';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AlumnoDashboard from './pages/alumno/AlumnoDashboard';
 import InicioSeccion from "./components/InicioSeccion.jsx";
+import AdminInicioSeccion from "./components/AdminInicioSeccion.jsx";
 import AlumnosSeccion from "./components/AlumnosSeccion.jsx";
 import PagosSeccion from "./components/PagosSeccion.jsx";
 import FacturacionSeccion from "./components/FacturacionSeccion.jsx";
@@ -17,6 +18,7 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/admin/dashboard" element={<AdminDashboard />} >
+            <Route path="" element={<AdminInicioSeccion />} />
             <Route path="alumnos" element={<AlumnosSeccion />}/>
             <Route path="pagos" element={<PagosSeccion />} />
             <Route path="facturacion" element={<FacturacionSeccion />} />
