@@ -1,90 +1,361 @@
-import {useState} from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
+import api from "../api/axios.js";
 
 const PagosSeccion = () => {
+    const [pagos, setPagos] = useState([]);
+    const [periodosPago, setPeriodosPago] = useState([]);
+    const [grupos, setGrupos] = useState([]);
 
-    const [estado, setEstado] = useState('');
+    // Estados de UI
+    const [loading, setLoading] = useState(false);
+    const [nextPageExists, setNextPageExists] = useState(false);
+    const [prevPageExists, setPrevPageExists] = useState(false);
+
+    // Estado local para el filtro de apellido.
+    const [searchTerm, setSearchTerm] = useState("");
+
+    const [filters, setFilters] = useState({
+        estado: "",
+        metodo_pago: "",
+        id_periodo: "",
+        id_grupo: "",
+        apellido: "",
+        page: 1
+    });
+
+    const formatter = useMemo(() => new Intl.DateTimeFormat('es-ES', {
+        dateStyle: 'medium'
+    }), []);
+
+    // Helper para limpiar parámetros antes de enviar a la API
+    const getCleanParams = useCallback(() => {
+        return Object.fromEntries(
+            Object.entries(filters).filter(([_, value]) => value !== "" && value != null)
+        );
+    }, [filters]);
+
+    const getPagos = async () => {
+        setLoading(true);
+        try {
+            const res = await api.get('/api/pagos', { params: getCleanParams() });
+            const { data, links } = res.data;
+            setPagos(data);
+            setNextPageExists(links.next !== null);
+            setPrevPageExists(links.prev !== null);
+        } catch (err) {
+            console.error("Error fetching pagos:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const getInitialData = async () => {
+        try {
+            const [resPeriodos, resGrupos] = await Promise.all([
+                api.get('/api/periodos-pago'),
+                api.get('/api/grupos')
+            ]);
+            setPeriodosPago(resPeriodos.data?.data || resPeriodos.data);
+            setGrupos(resGrupos.data?.data || resGrupos.data);
+        } catch (error) {
+            console.error("Error fetching auxiliary data:", error);
+        }
+    };
+
+    // Debounce Effect: Actualiza el filtro de apellido 500ms después de que el usuario deja de escribir
+    useEffect(() => {
+        const delayDebounceFn = setTimeout(() => {
+            setFilters(prev => ({
+                ...prev,
+                apellido: searchTerm,
+                page: 1 // Reiniciar a pág 1 al buscar
+            }));
+        }, 500);
+
+        return () => clearTimeout(delayDebounceFn);
+    }, [searchTerm]);
+
+    // Handler específico para el input de apellido
+    const handleApellidoChange = (e) => {
+        setSearchTerm(e.target.value);
+    };
+
+    // Handler para el resto de filtros (selects y paginación)
+    const handleFilterChange = (e) => {
+        const { name, value } = e.target;
+        setFilters(prev => ({
+            ...prev,
+            [name]: value,
+            // Si el cambio NO es la página, volvemos a la 1
+            page: name === "page" ? value : 1
+        }));
+    };
+
+    useEffect(() => {
+        getInitialData();
+    }, []);
+
+    useEffect(() => {
+        getPagos();
+    }, [filters]);
 
     return (
         <div style={styles.card}>
-            <h2>Validación de Pagos</h2>
-            <div style={styles.buttonGroup}>
-                <button style={styles.actionButton} onClick={() => setEstado('Validados')}>✅ Validados</button>
-                <button style={styles.actionButton} onClick={() => setEstado('Pendientes')}>⏳ Pendientes</button>
-                <button style={styles.actionButton} onClick={() => setEstado('Rechazados')}>❌ Rechazados</button>
+            <h2>Listado de Pagos</h2>
+
+            <div style={styles.filtersRow}>
+                <input
+                    name="apellido"
+                    type="text"
+                    placeholder="Apellido alumno..."
+                    style={styles.nameFilter}
+                    value={searchTerm}
+                    onChange={handleApellidoChange}
+                />
+
+                <select style={styles.filtersBox} name="estado" value={filters.estado} onChange={handleFilterChange}>
+                    <option value="">Estado (Todos)</option>
+                    <option value="PENDIENTE">Pendiente</option>
+                    <option value="VALIDADO">Validado</option>
+                    <option value="RECHAZADO">Rechazado</option>
+                </select>
+
+                <select style={styles.filtersBox} name="metodo_pago" value={filters.metodo_pago} onChange={handleFilterChange}>
+                    <option value="">Tipo (Todos)</option>
+                    <option value="METALICO">Metálico</option>
+                    <option value="TARJETA">Tarjeta</option>
+                    <option value="BIZUM">Bizum</option>
+                    <option value="TRANSFERENCIA">Transferencia</option>
+                </select>
+
+                <select style={styles.filtersBox} name="id_periodo" value={filters.id_periodo} onChange={handleFilterChange}>
+                    <option value="">Periodo de pago</option>
+                    {periodosPago.map(periodo => {
+                        const startDate = new Date(periodo.fecha_inicio.replace(/-/g, '\/'));
+                        const endDate = new Date(periodo.fecha_final.replace(/-/g, '\/'));
+                        return (
+                            <option key={periodo.id_periodo} value={periodo.id_periodo}>
+                                {`Periodo ${periodo.id_periodo} | ${formatter.format(startDate)} hasta ${formatter.format(endDate)}`}
+                            </option>
+                        );
+                    })}
+                </select>
+
+                <select style={styles.filtersBox} name="id_grupo" value={filters.id_grupo} onChange={handleFilterChange}>
+                    <option value="">Grupo</option>
+                    {grupos.map(grupo => (
+                        <option key={grupo.id_grupo} value={grupo.id_grupo}>
+                            {`Grupo ${grupo.id_grupo} | ${grupo.dia} ${grupo.hora} - ${grupo.profesor}`}
+                        </option>
+                    ))}
+                </select>
             </div>
 
-            <p style={styles.testMessage}>El filtro de estado activo es { estado || "ninguno"}.</p>
+            <div style={{ marginTop: '30px', minHeight: '200px' }}>
+                {loading ? (
+                    <div style={styles.spinnerContainer}>
+                        <div style={styles.spinner}></div>
+                        <p>Cargando pagos...</p>
+                    </div>
+                ) : pagos.length > 0 ? (
+                    pagos.map(pago => {
+                        const statusColors = {
+                            validado: { bg: '#e6fffa', text: '#2c7a7b' },
+                            pendiente: { bg: '#fffaf0', text: '#b7791f' },
+                            rechazado: { bg: '#fff5f5', text: '#c53030' }
+                        };
+                        const currentStatus = statusColors[pago.estado.toLowerCase()] || { bg: '#eee', text: '#333' };
+
+                        return (
+                            <div key={pago.id_pago} style={styles.pagoCard}>
+                                <div style={styles.pagoHeader}>
+                                    <span>Alumno ID: #{pago.id_alumno}</span>
+                                    <span style={styles.pagoSubtext}>ID Pago: {pago.id_pago}</span>
+                                </div>
+
+                                <div style={styles.pagoHeader}>
+                                    <span style={{fontSize: '0.9rem'}}>{pago.fecha}</span>
+                                    <span style={styles.pagoSubtext}>{pago.tipo_pago}</span>
+                                </div>
+
+                                <div style={styles.pagoHeader}>
+                                    <span style={{fontSize: '0.9rem'}}>{pago.metodo_pago}</span>
+                                    <span style={styles.pagoSubtext}>Grupo {pago.id_grupo} | Periodo {pago.id_periodo}</span>
+                                </div>
+
+                                <div style={styles.importe}>
+                                    {pago.importe}€
+                                </div>
+
+                                <div style={{
+                                    ...styles.badge,
+                                    backgroundColor: currentStatus.bg,
+                                    color: currentStatus.text
+                                }}>
+                                    {pago.estado}
+                                </div>
+                            </div>
+                        );
+                    })
+                ) : (
+                    <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
+                        No se encontraron pagos con los filtros seleccionados.
+                    </div>
+                )}
+            </div>
+
+            {/* Paginación */}
+            {!loading && (
+                <div style={styles.paginationButtonList}>
+                    {filters.page > 1 && (
+                        <button
+                            name="page"
+                            style={styles.paginationButton}
+                            onClick={() => setFilters(f => ({...f, page: 1}))}
+                        >
+                            Inicio
+                        </button>
+                    )}
+
+                    {prevPageExists && (
+                        <button
+                            name="page"
+                            style={styles.paginationButton}
+                            onClick={() => setFilters(f => ({...f, page: parseInt(f.page) - 1}))}
+                        >
+                            Anterior
+                        </button>
+                    )}
+
+                    <button style={{...styles.paginationButton, backgroundColor: '#eee'}} disabled>
+                        Página {filters.page}
+                    </button>
+
+                    {nextPageExists && (
+                        <button
+                            name="page"
+                            style={styles.paginationButton}
+                            onClick={() => setFilters(f => ({...f, page: parseInt(f.page) + 1}))}
+                        >
+                            Siguiente
+                        </button>
+                    )}
+                </div>
+            )}
+
+            <style>
+                {`
+                @keyframes spin {
+                    0% { transform: rotate(0deg); }
+                    100% { transform: rotate(360deg); }
+                }
+                .pago-card-hover:hover {
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                    transform: translateY(-2px);
+                }
+                `}
+            </style>
         </div>
     );
-}
+};
 
 const styles = {
-    adminContainer: {
-        display: 'flex',
-        minHeight: '100vh',
-        fontFamily: 'Arial, sans-serif',
-        backgroundColor: '#f2f2f2',
-    },
-    sidebar: {
-        width: '250px',
-        backgroundColor: '#aa2c2c',
-        color: 'white',
-        padding: '20px',
-        display: 'flex',
-        flexDirection: 'column',
-    },
-    sidebarTitle: {
-        fontSize: '1.2rem',
-        marginBottom: '30px',
-        textAlign: 'center',
-    },
-    sidebarButton: {
-        backgroundColor: 'transparent',
-        color: 'white',
-        textAlign: 'left',
-        padding: '12px',
-        marginTop: '10px',
-        border: '1px solid rgba(255,255,255,0.2)',
-        borderRadius: '6px',
-        cursor: 'pointer',
-        transition: '0.3s',
-    },
-    content: {
-        flexGrow: 1,
-        padding: '40px',
-    },
-    mainTitle: {
-        marginTop: 0,
-        color: '#333',
-    },
     card: {
         backgroundColor: 'white',
         padding: '20px',
         borderRadius: '12px',
         boxShadow: '0 0 10px rgba(0,0,0,0.1)',
     },
-    input: {
+    filtersRow: {
+        display: "flex",
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'start',
+        gap: '1.2rem',
         width: '100%',
-        padding: '10px',
-        margin: '10px 0',
-        borderRadius: '6px',
-        border: '1px solid #ccc',
-        boxSizing: 'border-box', // Crucial for layout
+        flexWrap: 'wrap'
     },
-    buttonGroup: {
+    filtersBox: {
+        padding: "0.8rem",
+        border: "2px solid #ccc",
+        borderRadius: "8px",
+        cursor: 'pointer'
+    },
+    nameFilter: {
+        padding: '0.8rem',
+        width: '14rem',
+        border: "2px solid #ccc",
+        borderRadius: "8px"
+    },
+    pagoCard: {
+        display: 'grid',
+        gridTemplateColumns: '1.5fr 1fr 1fr 1fr 0.8fr',
+        alignItems: 'center',
+        padding: '15px 20px',
+        backgroundColor: '#fff',
+        border: '1px solid #eee',
+        borderRadius: '10px',
+        marginBottom: '10px',
+        transition: 'all 0.2s',
+    },
+    pagoHeader: {
+        fontSize: '1rem',
+        fontWeight: 'bold',
+        color: '#333',
         display: 'flex',
-        gap: '10px',
+        flexDirection: 'column',
     },
-    actionButton: {
-        padding: '10px 15px',
-        backgroundColor: '#aa2c2c',
-        color: 'white',
-        border: 'none',
+    pagoSubtext: {
+        fontSize: '0.85rem',
+        color: '#777',
+        marginTop: '4px',
+    },
+    badge: {
+        padding: '4px 10px',
+        borderRadius: '20px',
+        fontSize: '0.75rem',
+        fontWeight: 'bold',
+        textTransform: 'uppercase',
+        textAlign: 'center',
+        width: 'fit-content'
+    },
+    importe: {
+        fontSize: '1.1rem',
+        fontWeight: '800',
+        color: '#aa2c2c',
+    },
+    spinnerContainer: {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '40px',
+    },
+    spinner: {
+        border: '4px solid #f3f3f3',
+        borderTop: '4px solid #aa2c2c',
+        borderRadius: '50%',
+        width: '40px',
+        height: '40px',
+        animation: 'spin 1s linear infinite',
+        marginBottom: '10px'
+    },
+    paginationButtonList: {
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: '10px',
+        marginTop: '20px',
+        padding: '10px',
+    },
+    paginationButton: {
+        padding: '8px 16px',
+        border: '1px solid #ccc',
+        fontSize: '0.9rem',
         borderRadius: '6px',
         cursor: 'pointer',
-    },
-    testMessage: {
-        fontSize: '1.2rem'
+        backgroundColor: 'white',
+        transition: '0.2s'
     }
 };
 
