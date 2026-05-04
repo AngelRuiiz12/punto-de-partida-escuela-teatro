@@ -9,7 +9,6 @@ import PagosSeccion from "./components/PagosSeccion.jsx";
 import FacturacionSeccion from "./components/FacturacionSeccion.jsx";
 import PerfilSeccion from "./components/PerfilSeccion.jsx";
 import PagosRealizadosSeccion from "./components/PagosRealizadosSeccion.jsx";
-import PagosPendientesSeccion from "./components/PagosPendientesSeccion.jsx";
 import NuevoPagoSeccion from "./components/NuevoPagoSeccion.jsx";
 
 function App() {
@@ -27,7 +26,6 @@ function App() {
             <Route path="" element={<InicioSeccion />} />
             <Route path="perfil" element={<PerfilSeccion />} />
             <Route path="realizados" element={<PagosRealizadosSeccion/>} />
-            <Route path="pendientes" element={<PagosPendientesSeccion/>} />
             <Route path="nuevo" element={<NuevoPagoSeccion/>} />
         </Route>
         <Route path="/" element={<Navigate to="/login" />} />

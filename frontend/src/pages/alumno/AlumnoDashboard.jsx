@@ -79,16 +79,6 @@ const AlumnoDashboard = () => {
           💳 Pagos realizados
         </NavLink>
         <NavLink
-          to="pendientes"
-          end
-          style={({ isActive }) => ({
-            ...styles.sidebarLink,
-            ...(isActive && styles.sidebarLinkActive),
-          })}
-        >
-          ⏳ Pagos pendientes
-        </NavLink>
-        <NavLink
           to="nuevo"
           end
           style={({ isActive }) => ({
