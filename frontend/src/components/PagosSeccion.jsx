@@ -169,7 +169,7 @@ const PagosSeccion = () => {
                         return (
                             <div key={pago.id_pago} style={styles.pagoCard}>
                                 <div style={styles.pagoHeader}>
-                                    <span>Alumno ID: #{pago.id_alumno}</span>
+                                    <span>Alumno: {pago.alumno.nombre} {pago.alumno.apellidos} #{pago.id_alumno}</span>
                                     <span style={styles.pagoSubtext}>ID Pago: {pago.id_pago}</span>
                                 </div>
 

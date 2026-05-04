@@ -42,9 +42,11 @@ const InicioSeccion = () => {
             </div>
 
             <div style={styles.infoCardItem}>
-              <span style={styles.itemLabel}>Curso</span>
+              <span style={styles.itemLabel}>Grupos</span>
               <span style={styles.itemValue}>
-                {grupos.length > 0 ? grupos[0].nivel : "No asignado"}
+                {grupos.map((g) => (
+                  <p key={g.id_alumno_grupo} style={styles.smallText}>{`Curso ${g.curso}: Grupo G${g.id_grupo}`}</p>)
+                )}
               </span>
             </div>
 
@@ -170,6 +172,9 @@ const styles = {
     fontWeight: "bold",
     marginTop: "20px",
   },
+  smallText: {
+    fontSize: "0.8rem"
+  }
 };
 
 export default InicioSeccion;
