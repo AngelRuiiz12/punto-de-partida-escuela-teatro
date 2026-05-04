@@ -74,6 +74,7 @@ class PagoController extends Controller
             ->when(!empty($ids_alumnos), function ($query) use ($ids_alumnos) {
                 $query->whereIn('id_alumno', $ids_alumnos);
             })
+            ->with('alumno:id_alumno,nombre,apellidos')
             ->orderBy('fecha', 'desc')
             ->paginate(10);
 

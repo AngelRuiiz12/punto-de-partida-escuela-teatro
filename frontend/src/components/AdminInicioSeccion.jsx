@@ -3,7 +3,7 @@ import api from "../api/axios.js";
 
 const AdminInicioSeccion = () => {
   const [alumnosTotal, setAlumnosTotal] = useState(0);
-  const [cursosTotal, setCursosTotal] = useState(0);
+  const [gruposTotal, setGruposTotal] = useState(0);
   const [pagosPendientesTotal, setPagosPendientesTotal] = useState(0);
   const [ultimosPagos, setUltimosPagos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -24,7 +24,7 @@ const AdminInicioSeccion = () => {
           ]);
 
         setAlumnosTotal(alumnosResponse.data?.meta?.total || alumnosResponse.data?.data?.length || 0);
-        setCursosTotal(cursosResponse.data?.meta?.total || cursosResponse.data?.data?.length || 0);
+        setGruposTotal(cursosResponse.data?.meta?.total || cursosResponse.data?.data?.length || 0);
         setPagosPendientesTotal(
           pendientesResponse.data?.meta?.total || pendientesResponse.data?.data?.length || 0,
         );
@@ -49,9 +49,9 @@ const AdminInicioSeccion = () => {
         icon: "👥",
       },
       {
-        label: "Cursos",
-        value: cursosTotal,
-        detail: "Cursos activos registrados",
+        label: "Grupos",
+        value: gruposTotal,
+        detail: "Grupos activos registrados",
         icon: "📚",
       },
       {
@@ -61,7 +61,7 @@ const AdminInicioSeccion = () => {
         icon: "⏳",
       },
     ],
-    [alumnosTotal, cursosTotal, pagosPendientesTotal],
+    [alumnosTotal, gruposTotal, pagosPendientesTotal],
   );
 
   const formatCurrency = (value) =>
