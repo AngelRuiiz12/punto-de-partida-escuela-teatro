@@ -213,7 +213,12 @@ const AlumnosSeccion = () => {
                         <div key={alumno.id_alumno} style={styles.alumnoEntry}>
                             <div style={styles.alumnoInfo}>
                                 <p><strong>{alumno.nombre} {alumno.apellidos}</strong></p>
-                                <p style={{fontSize: '0.9rem', color: '#666'}}>{alumno.email}</p>
+                                <p style={{fontSize: '0.85rem', color: '#666', marginBottom: '4px'}}>{alumno.email}</p>
+                                <p style={{fontSize: '0.9rem', color: '#444'}}>
+                                    <strong>Grupo(s):</strong> {alumno.matriculaciones && alumno.matriculaciones.length > 0
+                                        ? alumno.matriculaciones.map(m => `${m.nombre_grupo} (${m.curso})`).join(', ')
+                                        : <span style={{color: '#d32f2f', fontStyle: 'italic'}}>Sin grupo</span>}
+                                </p>
                             </div>
 
                             <div style={styles.actionButtons}>
