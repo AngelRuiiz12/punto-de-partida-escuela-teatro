@@ -46,6 +46,16 @@ const AdminPanel = () => {
               ...(isActive && styles.sidebarButtonActive),
             })}
             className={'adminNavLink'}
+            to={'grupos'}
+          >
+            🏫 Grupos
+          </NavLink>
+          <NavLink
+            style={({ isActive }) => ({
+              ...styles.sidebarButton,
+              ...(isActive && styles.sidebarButtonActive),
+            })}
+            className={'adminNavLink'}
             to={'pagos'}
           >
             💳 Pagos

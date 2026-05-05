@@ -10,7 +10,7 @@ class GrupoController extends Controller
 
     public function index() {
 
-        $grupos = Grupo::paginate(10);
+        $grupos = Grupo::with('asociacionesConAlumnos.alumno')->get();
 
         return GrupoResource::collection($grupos);
 

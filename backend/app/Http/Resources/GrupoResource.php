@@ -14,6 +14,23 @@ class GrupoResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id_grupo' => $this->id_grupo,
+            'dia' => $this->dia,
+            'hora' => $this->hora,
+            'profesor' => $this->profesor,
+            'nivel' => $this->nivel,
+            'sala' => $this->sala,
+            'num_max_alumnos' => $this->num_max_alumnos,
+            'alumnos' => $this->asociacionesConAlumnos->map(function ($asoc) {
+                return [
+                    'id_alumno_grupo' => $asoc->id_alumno_grupo,
+                    'id_alumno' => $asoc->id_alumno,
+                    'nombre' => $asoc->alumno->nombre . ' ' . $asoc->alumno->apellidos,
+                    'email' => $asoc->alumno->email,
+                    'curso' => $asoc->curso
+                ];
+            })
+        ];
     }
 }

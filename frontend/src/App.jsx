@@ -5,6 +5,7 @@ import AlumnoDashboard from './pages/alumno/AlumnoDashboard';
 import InicioSeccion from "./components/InicioSeccion.jsx";
 import AdminInicioSeccion from "./components/AdminInicioSeccion.jsx";
 import AlumnosSeccion from "./components/AlumnosSeccion.jsx";
+import GruposSeccion from "./components/GruposSeccion.jsx";
 import PagosSeccion from "./components/PagosSeccion.jsx";
 import FacturacionSeccion from "./components/FacturacionSeccion.jsx";
 import PerfilSeccion from "./components/PerfilSeccion.jsx";
@@ -19,6 +20,7 @@ function App() {
         <Route path="/admin/dashboard" element={<AdminDashboard />} >
             <Route path="" element={<AdminInicioSeccion />} />
             <Route path="alumnos" element={<AlumnosSeccion />}/>
+            <Route path="grupos" element={<GruposSeccion />}/>
             <Route path="pagos" element={<PagosSeccion />} />
             <Route path="facturacion" element={<FacturacionSeccion />} />
         </Route>
