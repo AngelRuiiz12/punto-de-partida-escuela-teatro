@@ -123,4 +123,29 @@ class AlumnoController extends Controller
 
     }
 
+    /**
+     * Actualizar los datos de cualquier alumno (acceso de administrador).
+     */
+    public function update(UpdateAlumnoRequest $req, $id): JsonResource
+    {
+        $alumno = Alumno::findOrFail($id);
+        $alumno->update($req->all());
+
+        return new AlumnoResource($alumno);
+    }
+
+    /**
+     * Eliminar una asociación específica entre alumno y grupo.
+     */
+    public function eliminarAsociacion($id): JsonResponse
+    {
+        $asoc = RelacionAlumnoGrupo::findOrFail($id);
+        $asoc->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Asociación eliminada correctamente'
+        ]);
+    }
+
 }
