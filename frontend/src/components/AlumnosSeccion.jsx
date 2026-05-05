@@ -1,28 +1,44 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import api from "../api/axios.js";
 
 const AlumnosSeccion = () => {
-    const [searchTerm, setSearchTerm] = useState('');
     const [alumnos, setAlumnos] = useState([]);
     const [grupos, setGrupos] = useState([]);
-    const [pageNumber, setPageNumber] = useState(1);
+    const [loading, setLoading] = useState(false);
     const [nextPageExists, setNextPageExists] = useState(false);
     const [previousPageExists, setPreviousPageExists] = useState(false);
-    const [loading, setLoading] = useState(false);
 
-    // Estados para el formulario de asociación
-    const [selectedGroups, setSelectedGroups] = useState({}); // {alumnoId: grupoId}
-    const [cursos, setCursos] = useState({}); // {alumnoId: curso}
+    // Estado local para el término de búsqueda (con debounce)
+    const [searchTerm, setSearchTerm] = useState("");
 
-    const getAlumnosAndHandlePagination = async () => {
+    // Estructura de filtros inspirada en el trabajo de tu compañero (PagosSeccion)
+    const [filters, setFilters] = useState({
+        search: "",
+        id_grupo: "",
+        sin_grupo: false,
+        page: 1
+    });
+
+    // Estados para el formulario de asociación rápida
+    const [selectedGroups, setSelectedGroups] = useState({});
+    const [cursos, setCursos] = useState({});
+
+    // Helper para limpiar parámetros (estilo PagosSeccion)
+    const getCleanParams = useCallback(() => {
+        const params = { ...filters };
+        if (!params.search) delete params.search;
+        if (!params.id_grupo) delete params.id_grupo;
+        if (!params.sin_grupo) delete params.sin_grupo;
+        return params;
+    }, [filters]);
+
+    const getAlumnos = async () => {
         setLoading(true);
         try {
-            const response = await api.get(`/api/alumnos?page=${pageNumber}`);
+            const response = await api.get('/api/alumnos', { params: getCleanParams() });
             const { data, links } = response.data;
 
             setAlumnos(data);
-
-            // Simplified boolean logic
             setNextPageExists(links.next !== null);
             setPreviousPageExists(links.prev !== null);
 
@@ -42,10 +58,30 @@ const AlumnosSeccion = () => {
         }
     }
 
+    // Efecto Debounce para la búsqueda (500ms)
     useEffect(() => {
-        getAlumnosAndHandlePagination();
+        const delayDebounceFn = setTimeout(() => {
+            setFilters(prev => ({ ...prev, search: searchTerm, page: 1 }));
+        }, 500);
+        return () => clearTimeout(delayDebounceFn);
+    }, [searchTerm]);
+
+    useEffect(() => {
         getGrupos();
-    }, [pageNumber]);
+    }, []);
+
+    useEffect(() => {
+        getAlumnos();
+    }, [filters]);
+
+    const handleFilterChange = (e) => {
+        const { name, value, type, checked } = e.target;
+        setFilters(prev => ({
+            ...prev,
+            [name]: type === 'checkbox' ? checked : value,
+            page: 1 // Siempre volvemos a pág 1 al filtrar
+        }));
+    };
 
     const handleAsociar = async (idAlumno) => {
         const idGrupo = selectedGroups[idAlumno];
@@ -63,7 +99,7 @@ const AlumnosSeccion = () => {
                 curso: curso
             });
             alert("Alumno asociado correctamente");
-            getAlumnosAndHandlePagination();
+            getAlumnos(); // Usar la nueva función de fetch
             setSelectedGroups(prev => ({...prev, [idAlumno]: ''}));
             setCursos(prev => ({...prev, [idAlumno]: ''}));
         } catch (e) {
@@ -75,18 +111,41 @@ const AlumnosSeccion = () => {
     return (
         <div style={styles.card}>
             <h2>Listado de Alumnos</h2>
-            {/*} Dejo la barra de búsqueda comentado por ahora porque no está implementado en el backend.
-            <input
-                style={styles.input}
-                type="text"
-                placeholder="Buscar alumno..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            <div>
+            
+            <div style={styles.filtersRow}>
+                <input
+                    style={styles.nameFilter}
+                    type="text"
+                    placeholder="Buscar por nombre o email..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
 
-                <p>Resultados para: <strong>{searchTerm}</strong></p>
-            </div>{*/}
+                <select 
+                    style={styles.filtersBox} 
+                    name="id_grupo" 
+                    value={filters.id_grupo} 
+                    onChange={handleFilterChange}
+                    disabled={filters.sin_grupo}
+                >
+                    <option value="">Filtrar por Grupo (Todos)</option>
+                    {grupos.map(g => (
+                        <option key={g.id_grupo} value={g.id_grupo}>
+                            {g.nivel} - {g.dia} ({g.hora})
+                        </option>
+                    ))}
+                </select>
+
+                <label style={styles.checkboxLabel}>
+                    <input
+                        type="checkbox"
+                        name="sin_grupo"
+                        checked={filters.sin_grupo}
+                        onChange={handleFilterChange}
+                    />
+                    Sin grupo asignado
+                </label>
+            </div>
 
             <div style={styles.alumnosList}>
                 {loading ? (
@@ -145,23 +204,23 @@ const AlumnosSeccion = () => {
                     <button
                         disabled={loading}
                         style={loading ? {...styles.paginationButton, opacity: 0.5} : styles.paginationButton}
-                        onClick={() => setPageNumber(prev => prev - 1)}
+                        onClick={() => setFilters(f => ({...f, page: f.page - 1}))}
                     >
-                        {pageNumber - 1}
+                        {filters.page - 1}
                     </button>
                 )}
 
                 <button style={{...styles.paginationButton, backgroundColor: '#eee'}} disabled>
-                    {pageNumber}
+                    {filters.page}
                 </button>
 
                 {nextPageExists && (
                     <button
                         disabled={loading}
                         style={loading ? {...styles.paginationButton, opacity: 0.5} : styles.paginationButton}
-                        onClick={() => setPageNumber(prev => prev + 1)}
+                        onClick={() => setFilters(f => ({...f, page: f.page + 1}))}
                     >
-                        {pageNumber + 1}
+                        {filters.page + 1}
                     </button>
                 )}
             </div>
@@ -176,13 +235,36 @@ const styles = {
         borderRadius: '12px',
         boxShadow: '0 0 10px rgba(0,0,0,0.1)',
     },
-    input: {
+    filtersRow: {
+        display: "flex",
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'start',
+        gap: '1.2rem',
         width: '100%',
-        padding: '10px',
-        margin: '10px 0',
-        borderRadius: '6px',
-        border: '1px solid #ccc',
-        boxSizing: 'border-box',
+        marginBottom: '20px',
+        flexWrap: 'wrap'
+    },
+    filtersBox: {
+        padding: "0.8rem",
+        border: "1px solid #ccc",
+        borderRadius: "8px",
+        cursor: 'pointer',
+        backgroundColor: 'white'
+    },
+    nameFilter: {
+        padding: '0.8rem',
+        width: '18rem',
+        border: "1px solid #ccc",
+        borderRadius: "8px"
+    },
+    checkboxLabel: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+        fontSize: '0.9rem',
+        cursor: 'pointer',
+        userSelect: 'none'
     },
     alumnosList: {
         display: 'flex',

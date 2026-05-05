@@ -53,9 +53,32 @@ class AlumnoController extends Controller
      * Listar todos los alumnos (acceso de administrador).
      * @return AlumnoCollection Contiene una lista paginada de alumnos.
      */
-    public function index(): AlumnoCollection
+    public function index(\Illuminate\Http\Request $request): AlumnoCollection
     {
-        $alumnos = Alumno::with('asociacionesConGrupos.grupo')->paginate(10);
+        $query = Alumno::with('asociacionesConGrupos.grupo');
+
+        // Filtro de búsqueda (Nombre, Apellidos o Email)
+        $query->when($request->search, function ($q, $search) {
+            $q->where(function ($sub) use ($search) {
+                $sub->where('nombre', 'like', "%{$search}%")
+                    ->orWhere('apellidos', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        });
+
+        // Filtro por Grupo específico
+        $query->when($request->id_grupo, function ($q, $idGrupo) {
+            $q->whereHas('asociacionesConGrupos', function ($sub) use ($idGrupo) {
+                $sub->where('id_grupo', $idGrupo);
+            });
+        });
+
+        // Filtro especial: Alumnos sin grupo asignado
+        $query->when($request->sin_grupo == 'true', function ($q) {
+            $q->doesntHave('asociacionesConGrupos');
+        });
+
+        $alumnos = $query->paginate(10);
 
         return new AlumnoCollection($alumnos);
 
