@@ -17,6 +17,9 @@ class Admin extends Authenticatable
     // Nombre de la clave primaria, por defecto eloquent espera el nombre 'id', por eso lo especificamos.
     protected $primaryKey = "id_administrador";
 
+    // Desactivamos los timestamps porque la tabla no los tiene.
+    public $timestamps = false;
+
     // Propiedades que se pueden asignar con 'mass assignment'.
     protected $fillable = [
         'nombre_usuario',
