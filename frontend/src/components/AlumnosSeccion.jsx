@@ -4,10 +4,15 @@ import api from "../api/axios.js";
 const AlumnosSeccion = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [alumnos, setAlumnos] = useState([]);
+    const [grupos, setGrupos] = useState([]);
     const [pageNumber, setPageNumber] = useState(1);
     const [nextPageExists, setNextPageExists] = useState(false);
     const [previousPageExists, setPreviousPageExists] = useState(false);
     const [loading, setLoading] = useState(false);
+
+    // Estados para el formulario de asociación
+    const [selectedGroups, setSelectedGroups] = useState({}); // {alumnoId: grupoId}
+    const [cursos, setCursos] = useState({}); // {alumnoId: curso}
 
     const getAlumnosAndHandlePagination = async () => {
         setLoading(true);
@@ -28,9 +33,44 @@ const AlumnosSeccion = () => {
         }
     };
 
+    const getGrupos = async () => {
+        try {
+            const response = await api.get('/api/grupos');
+            setGrupos(response.data.data || response.data);
+        } catch (e) {
+            console.error("Error fetching grupos:", e);
+        }
+    }
+
     useEffect(() => {
         getAlumnosAndHandlePagination();
+        getGrupos();
     }, [pageNumber]);
+
+    const handleAsociar = async (idAlumno) => {
+        const idGrupo = selectedGroups[idAlumno];
+        const curso = cursos[idAlumno];
+
+        if (!idGrupo || !curso) {
+            alert("Por favor, selecciona un grupo y escribe el curso.");
+            return;
+        }
+
+        try {
+            await api.post('/api/alumnos/grupos/asociar', {
+                id_alumno: idAlumno,
+                id_grupo: idGrupo,
+                curso: curso
+            });
+            alert("Alumno asociado correctamente");
+            getAlumnosAndHandlePagination();
+            setSelectedGroups(prev => ({...prev, [idAlumno]: ''}));
+            setCursos(prev => ({...prev, [idAlumno]: ''}));
+        } catch (e) {
+            console.error("Error associating alumno:", e);
+            alert("Error al asociar el alumno.");
+        }
+    }
 
     return (
         <div style={styles.card}>
@@ -56,10 +96,41 @@ const AlumnosSeccion = () => {
                 ) : (
                     alumnos.map((alumno) => (
                         <div key={alumno.id_alumno} style={styles.alumnoEntry}>
-                            <p>Id: {alumno.id_alumno}</p>
-                            <p>Nombre: {alumno.nombre} {alumno.apellidos}</p>
-                            <p>Email: {alumno.email}</p>
-                            <p>Telefono: {alumno.telefono}</p>
+                            <div style={styles.alumnoInfo}>
+                                <p><strong>{alumno.nombre} {alumno.apellidos}</strong></p>
+                                <p>Email: {alumno.email}</p>
+                                <p>Grupo(s): {alumno.matriculaciones && alumno.matriculaciones.length > 0
+                                    ? alumno.matriculaciones.map(m => `${m.nombre_grupo || 'G'+m.id_grupo} (${m.curso})`).join(', ')
+                                    : 'Sin grupo'}</p>
+                            </div>
+
+                            <div style={styles.associationForm}>
+                                <select
+                                    style={styles.select}
+                                    value={selectedGroups[alumno.id_alumno] || ''}
+                                    onChange={(e) => setSelectedGroups({...selectedGroups, [alumno.id_alumno]: e.target.value})}
+                                >
+                                    <option value="">Seleccionar Grupo</option>
+                                    {grupos.map(g => (
+                                        <option key={g.id_grupo} value={g.id_grupo}>
+                                            {g.nivel} - {g.dia} ({g.hora})
+                                        </option>
+                                    ))}
+                                </select>
+                                <input
+                                    style={styles.smallInput}
+                                    type="text"
+                                    placeholder="Curso"
+                                    value={cursos[alumno.id_alumno] || ''}
+                                    onChange={(e) => setCursos({...cursos, [alumno.id_alumno]: e.target.value})}
+                                />
+                                <button
+                                    style={styles.actionButton}
+                                    onClick={() => handleAsociar(alumno.id_alumno)}
+                                >
+                                    Asociar
+                                </button>
+                            </div>
                         </div>
                     ))
                 )}
@@ -118,8 +189,8 @@ const styles = {
         flexDirection: 'column',
         width: '100%',
         padding: '20px 0',
-        gap: '8px',
-        minHeight: '200px', // Prevents layout jump when loading
+        gap: '12px',
+        minHeight: '200px',
     },
     loaderContainer: {
         display: 'flex',
@@ -132,10 +203,40 @@ const styles = {
         display: 'flex',
         flexDirection: 'row',
         justifyContent: 'space-between',
-        gap: '6px',
-        padding: '10px',
+        alignItems: 'center',
+        gap: '15px',
+        padding: '15px',
+        border: '1px solid #eee',
+        borderRadius: '8px',
+        backgroundColor: '#f9f9f9',
+    },
+    alumnoInfo: {
+        flex: 1,
+    },
+    associationForm: {
+        display: 'flex',
+        flexDirection: 'row',
+        gap: '10px',
+        alignItems: 'center',
+    },
+    select: {
+        padding: '8px',
+        borderRadius: '4px',
         border: '1px solid #ccc',
-        borderRadius: '6px',
+    },
+    smallInput: {
+        padding: '8px',
+        borderRadius: '4px',
+        border: '1px solid #ccc',
+        width: '120px',
+    },
+    actionButton: {
+        padding: '8px 15px',
+        backgroundColor: '#4CAF50',
+        color: 'white',
+        border: 'none',
+        borderRadius: '4px',
+        cursor: 'pointer',
     },
     paginationButtonList: {
         display: 'flex',

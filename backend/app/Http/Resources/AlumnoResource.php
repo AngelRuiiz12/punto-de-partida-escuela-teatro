@@ -20,7 +20,14 @@ class AlumnoResource extends JsonResource
             'apellidos' => $this->apellidos,
             'email' => $this->email,
             'telefono' => $this->telefono,
-            'matriculaciones' => $this->asociacionesConGrupos
+            'matriculaciones' => $this->asociacionesConGrupos->map(function ($asoc) {
+                return [
+                    'id_alumno_grupo' => $asoc->id_alumno_grupo,
+                    'id_grupo' => $asoc->id_grupo,
+                    'nombre_grupo' => $asoc->grupo->nombre ?? 'N/A',
+                    'curso' => $asoc->curso,
+                ];
+            })
         ];
     }
 }

@@ -55,7 +55,7 @@ class AlumnoController extends Controller
      */
     public function index(): AlumnoCollection
     {
-        $alumnos = Alumno::paginate(10);
+        $alumnos = Alumno::with('asociacionesConGrupos.grupo')->paginate(10);
 
         return new AlumnoCollection($alumnos);
 
