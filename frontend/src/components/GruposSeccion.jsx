@@ -6,15 +6,21 @@ const GruposSeccion = () => {
     const [loading, setLoading] = useState(false);
     const [selectedGrupo, setSelectedGrupo] = useState(null);
 
+    // Estados para el modal de creación
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [newGrupoData, setNewGrupoData] = useState({
+        dia: '', hora: '', profesor: '', nivel: '', sala: '', num_max_alumnos: ''
+    });
+
     const getGrupos = async () => {
         setLoading(true);
         try {
             const response = await api.get('/api/grupos');
-            setGrupos(response.data.data || response.data);
+            const data = response.data.data || response.data;
+            setGrupos(data);
             
-            // Si hay un grupo seleccionado, actualizamos sus datos tras el fetch
             if (selectedGrupo) {
-                const updated = (response.data.data || response.data).find(g => g.id_grupo === selectedGrupo.id_grupo);
+                const updated = data.find(g => g.id_grupo === selectedGrupo.id_grupo);
                 setSelectedGrupo(updated);
             }
         } catch (e) {
@@ -27,6 +33,34 @@ const GruposSeccion = () => {
     useEffect(() => {
         getGrupos();
     }, []);
+
+    const handleCreateGrupo = async (e) => {
+        e.preventDefault();
+        try {
+            await api.post('/api/grupos', newGrupoData);
+            alert("Grupo creado correctamente");
+            setIsModalOpen(false);
+            setNewGrupoData({ dia: '', hora: '', profesor: '', nivel: '', sala: '', num_max_alumnos: '' });
+            getGrupos();
+        } catch (e) {
+            console.error("Error creating grupo:", e);
+            alert("Error al crear el grupo.");
+        }
+    };
+
+    const handleDeleteGrupo = async (id, e) => {
+        e.stopPropagation(); // Evita seleccionar el grupo al pulsar borrar
+        if (!confirm("¿Estás seguro de que quieres eliminar este grupo por completo? Se desvincularán todos los alumnos.")) return;
+        try {
+            await api.delete(`/api/grupos/${id}`);
+            alert("Grupo eliminado correctamente");
+            if (selectedGrupo?.id_grupo === id) setSelectedGrupo(null);
+            getGrupos();
+        } catch (e) {
+            console.error("Error deleting grupo:", e);
+            alert("Error al eliminar el grupo.");
+        }
+    };
 
     const handleEliminarAsoc = async (idAsoc) => {
         if (!confirm("¿Estás seguro de que quieres desvincular a este alumno del grupo?")) return;
@@ -42,7 +76,10 @@ const GruposSeccion = () => {
 
     return (
         <div style={styles.container}>
-            <h2>Gestión de Grupos</h2>
+            <div style={styles.header}>
+                <h2>Gestión de Grupos</h2>
+                <button style={styles.btnCreate} onClick={() => setIsModalOpen(true)}>+ Crear Nuevo Grupo</button>
+            </div>
             
             {loading && !grupos.length ? (
                 <div style={styles.loaderContainer}>Cargando grupos...</div>
@@ -59,13 +96,22 @@ const GruposSeccion = () => {
                                 }}
                                 onClick={() => setSelectedGrupo(grupo)}
                             >
-                                <h3>{grupo.nivel}</h3>
+                                <div style={styles.cardHeader}>
+                                    <h3>{grupo.nivel}</h3>
+                                    <button 
+                                        style={styles.btnDeleteIcon} 
+                                        onClick={(e) => handleDeleteGrupo(grupo.id_grupo, e)}
+                                        title="Eliminar grupo"
+                                    >
+                                        &times;
+                                    </button>
+                                </div>
                                 <p><strong>{grupo.dia} ({grupo.hora})</strong></p>
                                 <p style={styles.cardInfo}>Profesor: {grupo.profesor}</p>
                                 <p style={styles.cardInfo}>Sala: {grupo.sala}</p>
                                 <div style={styles.badgeContainer}>
                                     <span style={styles.badge}>
-                                        {grupo.alumnos.length} / {grupo.num_max_alumnos} Alumnos
+                                        {grupo.alumnos ? grupo.alumnos.length : 0} / {grupo.num_max_alumnos} Alumnos
                                     </span>
                                 </div>
                             </div>
@@ -79,7 +125,7 @@ const GruposSeccion = () => {
                                 <h3>Alumnos en {selectedGrupo.nivel} - {selectedGrupo.dia}</h3>
                                 <p style={{color: '#666', marginBottom: '15px'}}>ID Grupo: {selectedGrupo.id_grupo}</p>
                                 
-                                {selectedGrupo.alumnos.length > 0 ? (
+                                {selectedGrupo.alumnos && selectedGrupo.alumnos.length > 0 ? (
                                     <div style={styles.alumnosListContainer}>
                                         <div style={styles.alumnosList}>
                                             {selectedGrupo.alumnos.map(alumno => (
@@ -107,6 +153,47 @@ const GruposSeccion = () => {
                                 <p>Selecciona un grupo para ver sus alumnos</p>
                             </div>
                         )}
+                    </div>
+                </div>
+            )}
+
+            {/* MODAL CREACIÓN GRUPO */}
+            {isModalOpen && (
+                <div style={styles.modalOverlay}>
+                    <div style={styles.modalContent}>
+                        <div style={styles.modalHeader}>
+                            <h3>Crear Nuevo Grupo</h3>
+                            <button style={styles.closeBtn} onClick={() => setIsModalOpen(false)}>&times;</button>
+                        </div>
+                        <form onSubmit={handleCreateGrupo} style={styles.modalForm}>
+                            <div style={styles.formGrid}>
+                                <div style={styles.formGroup}>
+                                    <label>Nivel</label>
+                                    <input type="text" placeholder="Ej: Básico" value={newGrupoData.nivel} onChange={e => setNewGrupoData({...newGrupoData, nivel: e.target.value})} style={styles.modalInput} required />
+                                </div>
+                                <div style={styles.formGroup}>
+                                    <label>Profesor</label>
+                                    <input type="text" placeholder="Nombre profesor" value={newGrupoData.profesor} onChange={e => setNewGrupoData({...newGrupoData, profesor: e.target.value})} style={styles.modalInput} required />
+                                </div>
+                                <div style={styles.formGroup}>
+                                    <label>Día</label>
+                                    <input type="text" placeholder="Ej: Lunes" value={newGrupoData.dia} onChange={e => setNewGrupoData({...newGrupoData, dia: e.target.value})} style={styles.modalInput} required />
+                                </div>
+                                <div style={styles.formGroup}>
+                                    <label>Hora</label>
+                                    <input type="text" placeholder="Ej: 17:00" value={newGrupoData.hora} onChange={e => setNewGrupoData({...newGrupoData, hora: e.target.value})} style={styles.modalInput} required />
+                                </div>
+                                <div style={styles.formGroup}>
+                                    <label>Sala</label>
+                                    <input type="text" placeholder="Ej: Sala A" value={newGrupoData.sala} onChange={e => setNewGrupoData({...newGrupoData, sala: e.target.value})} style={styles.modalInput} required />
+                                </div>
+                                <div style={styles.formGroup}>
+                                    <label>Máx. Alumnos</label>
+                                    <input type="number" placeholder="Ej: 15" value={newGrupoData.num_max_alumnos} onChange={e => setNewGrupoData({...newGrupoData, num_max_alumnos: e.target.value})} style={styles.modalInput} required />
+                                </div>
+                            </div>
+                            <button type="submit" style={styles.btnSave}>Crear Grupo</button>
+                        </form>
                     </div>
                 </div>
             )}
@@ -157,6 +244,35 @@ const styles = {
         padding: '5px 10px', backgroundColor: '#f44336', color: 'white',
         border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem'
     },
+    header: {
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px'
+    },
+    btnCreate: {
+        padding: '10px 20px', backgroundColor: '#4CAF50', color: 'white',
+        border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold'
+    },
+    cardHeader: {
+        display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '5px'
+    },
+    btnDeleteIcon: {
+        background: 'none', border: 'none', color: '#ff5252', fontSize: '1.2rem',
+        cursor: 'pointer', lineHeight: '1', padding: '0 5px'
+    },
+    // ESTILOS MODAL
+    modalOverlay: {
+        position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
+        backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000
+    },
+    modalContent: {
+        backgroundColor: 'white', padding: '25px', borderRadius: '12px', width: '600px', maxWidth: '95%', maxHeight: '90vh', overflowY: 'auto'
+    },
+    modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee', marginBottom: '20px' },
+    closeBtn: { background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer' },
+    modalForm: { display: 'flex', flexDirection: 'column', gap: '20px' },
+    formGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' },
+    formGroup: { display: 'flex', flexDirection: 'column', gap: '5px' },
+    modalInput: { padding: '10px', borderRadius: '6px', border: '1px solid #ccc' },
+    btnSave: { padding: '12px', backgroundColor: '#4CAF50', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '1rem' },
     loaderContainer: { textAlign: 'center', padding: '50px' }
 };
 

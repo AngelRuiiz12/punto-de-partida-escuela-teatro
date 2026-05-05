@@ -70,6 +70,9 @@ Route::middleware(['auth:sanctum', 'ability:admin'])->group(function () {
     Route::post('/alumnos/grupos/asociar', [AlumnoController::class, 'asociarAlumnoConGrupo']);
     Route::delete('/alumnos/grupos/asociar/{id}', [AlumnoController::class, 'eliminarAsociacion']); // Eliminar asociación
 
+    Route::post('/grupos', [GrupoController::class, 'store']); // Crear grupo
+    Route::delete('/grupos/{id}', [GrupoController::class, 'destroy']); // Eliminar grupo
+
     // Rutas para gestión de pagos
     Route::get('/pagos', [PagoController::class, 'listarTodosLosPagos']); // Listar todos los pagos realizados por alumnos.
 
