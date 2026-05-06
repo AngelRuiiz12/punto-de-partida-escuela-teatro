@@ -60,6 +60,16 @@ const AdminPanel = () => {
           >
             📄 Facturación
           </NavLink>
+          <NavLink
+              style={({ isActive }) => ({
+                ...styles.sidebarButton,
+                ...(isActive && styles.sidebarButtonActive),
+              })}
+              className={'adminNavLink'}
+              to={'periodos-pago'}
+          >
+            📅 Periodos pago
+          </NavLink>
           <button onClick={handleLogout} style={styles.logoutBtn}>
             Cerrar Sesión
           </button>
