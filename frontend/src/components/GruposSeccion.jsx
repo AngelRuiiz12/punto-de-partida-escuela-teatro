@@ -5,6 +5,14 @@ const GruposSeccion = () => {
     const [grupos, setGrupos] = useState([]);
     const [loading, setLoading] = useState(false);
     const [selectedGrupo, setSelectedGrupo] = useState(null);
+    const [alumnosDelGrupo, setAlumnosDelGrupo] = useState([]);
+    const [loadingAlumnos, setLoadingAlumnos] = useState(false);
+
+    // Estados para el buscador de alumnos (Añadir a grupo)
+    const [showSearch, setShowSearch] = useState(false);
+    const [alumnoSearchTerm, setAlumnoSearchTerm] = useState("");
+    const [alumnoSearchResults, setAlumnoSearchResults] = useState([]);
+    const [isSearchingAlumnos, setIsSearchingAlumnos] = useState(false);
 
     // Estados para el modal de creación
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -30,9 +38,76 @@ const GruposSeccion = () => {
         }
     };
 
+    const getAlumnosDelGrupo = async (idGrupo) => {
+        setLoadingAlumnos(true);
+        try {
+            // Reutilizamos el endpoint de alumnos con el filtro de grupo
+            const response = await api.get('/api/alumnos', { params: { id_grupo: idGrupo } });
+            setAlumnosDelGrupo(response.data.data || []);
+        } catch (e) {
+            console.error("Error fetching alumnos del grupo:", e);
+        } finally {
+            setLoadingAlumnos(false);
+        }
+    };
+
     useEffect(() => {
         getGrupos();
     }, []);
+
+    useEffect(() => {
+        if (selectedGrupo) {
+            getAlumnosDelGrupo(selectedGrupo.id_grupo);
+            setShowSearch(false);
+            setAlumnoSearchTerm("");
+            setAlumnoSearchResults([]);
+        } else {
+            setAlumnosDelGrupo([]);
+        }
+    }, [selectedGrupo]);
+
+    // Buscador de alumnos con debounce
+    useEffect(() => {
+        if (alumnoSearchTerm.trim().length < 2) {
+            setAlumnoSearchResults([]);
+            return;
+        }
+
+        const delayDebounceFn = setTimeout(async () => {
+            setIsSearchingAlumnos(true);
+            try {
+                const res = await api.get('/api/alumnos', { params: { search: alumnoSearchTerm, sin_grupo: false } });
+                setAlumnoSearchResults(res.data.data || []);
+            } catch (e) {
+                console.error("Error searching alumnos:", e);
+            } finally {
+                setIsSearchingAlumnos(false);
+            }
+        }, 500);
+
+        return () => clearTimeout(delayDebounceFn);
+    }, [alumnoSearchTerm]);
+
+    const handleAsociarAlumno = async (idAlumno) => {
+        const curso = prompt("Introduce el curso (ej: 2025/26):", new Date().getFullYear());
+        if (!curso) return;
+
+        try {
+            await api.post('/api/alumnos/grupos/asociar', {
+                id_alumno: idAlumno,
+                id_grupo: selectedGrupo.id_grupo,
+                curso: curso
+            });
+            alert("Alumno añadido al grupo correctamente");
+            setShowSearch(false);
+            setAlumnoSearchTerm("");
+            getAlumnosDelGrupo(selectedGrupo.id_grupo);
+            getGrupos(); // Para actualizar el contador de la tarjeta
+        } catch (e) {
+            console.error("Error associating alumno:", e);
+            alert("Error al asociar el alumno.");
+        }
+    };
 
     const handleCreateGrupo = async (e) => {
         e.preventDefault();
@@ -67,6 +142,7 @@ const GruposSeccion = () => {
         try {
             await api.delete(`/api/alumnos/grupos/asociar/${idAsoc}`);
             alert("Alumno desvinculado correctamente");
+            getAlumnosDelGrupo(selectedGrupo.id_grupo);
             getGrupos();
         } catch (e) {
             console.error("Error deleting association:", e);
@@ -111,7 +187,7 @@ const GruposSeccion = () => {
                                 <p style={styles.cardInfo}>Sala: {grupo.sala}</p>
                                 <div style={styles.badgeContainer}>
                                     <span style={styles.badge}>
-                                        {grupo.alumnos ? grupo.alumnos.length : 0} / {grupo.num_max_alumnos} Alumnos
+                                        {grupo.num_alumnos} / {grupo.num_max_alumnos} Alumnos
                                     </span>
                                 </div>
                             </div>
@@ -122,21 +198,74 @@ const GruposSeccion = () => {
                     <div style={styles.detailsPanel}>
                         {selectedGrupo ? (
                             <div style={styles.detailsCard}>
-                                <h3>Alumnos en {selectedGrupo.nivel} - {selectedGrupo.dia}</h3>
-                                <p style={{color: '#666', marginBottom: '15px'}}>ID Grupo: {selectedGrupo.id_grupo}</p>
+                                <div style={styles.detailsHeader}>
+                                    <div>
+                                        <h3>Alumnos en {selectedGrupo.nivel} - {selectedGrupo.dia}</h3>
+                                        <p style={{color: '#666', marginBottom: '15px'}}>ID Grupo: {selectedGrupo.id_grupo}</p>
+                                    </div>
+                                    <button 
+                                        style={showSearch ? styles.btnCancel : styles.btnAsociar}
+                                        onClick={() => setShowSearch(!showSearch)}
+                                    >
+                                        {showSearch ? 'Cancelar' : '+ Añadir Alumno'}
+                                    </button>
+                                </div>
+
+                                {showSearch && (
+                                    <div style={styles.searchContainer}>
+                                        <input 
+                                            type="text" 
+                                            placeholder="Buscar alumno por nombre o email..." 
+                                            value={alumnoSearchTerm}
+                                            onChange={e => setAlumnoSearchTerm(e.target.value)}
+                                            style={styles.searchInput}
+                                            autoFocus
+                                        />
+                                        <div style={styles.searchResults}>
+                                            {isSearchingAlumnos ? (
+                                                <p style={styles.searchPlaceholder}>Buscando...</p>
+                                            ) : alumnoSearchResults.length > 0 ? (
+                                                alumnoSearchResults.map(alumno => (
+                                                    <div key={alumno.id_alumno} style={styles.searchResultItem}>
+                                                        <div>
+                                                            <p style={styles.searchResultName}><strong>{alumno.nombre} {alumno.apellidos}</strong></p>
+                                                            <p style={styles.searchResultEmail}>{alumno.email}</p>
+                                                        </div>
+                                                        <button 
+                                                            style={styles.btnAddSmall}
+                                                            onClick={() => handleAsociarAlumno(alumno.id_alumno)}
+                                                        >
+                                                            Añadir
+                                                        </button>
+                                                    </div>
+                                                ))
+                                            ) : alumnoSearchTerm.length >= 2 ? (
+                                                <p style={styles.searchPlaceholder}>No se encontraron alumnos.</p>
+                                            ) : (
+                                                <p style={styles.searchPlaceholder}>Escribe al menos 2 caracteres para buscar.</p>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
                                 
-                                {selectedGrupo.alumnos && selectedGrupo.alumnos.length > 0 ? (
+                                {loadingAlumnos ? (
+                                    <div style={styles.loaderContainerSmall}>Cargando lista de alumnos...</div>
+                                ) : alumnosDelGrupo.length > 0 ? (
                                     <div style={styles.alumnosListContainer}>
                                         <div style={styles.alumnosList}>
-                                            {selectedGrupo.alumnos.map(alumno => (
-                                                <div key={alumno.id_alumno_grupo} style={styles.alumnoRow}>
+                                            {alumnosDelGrupo.map(alumno => (
+                                                <div key={alumno.id_alumno} style={styles.alumnoRow}>
                                                     <div style={styles.alumnoText}>
-                                                        <p style={styles.alumnoName}><strong>{alumno.nombre}</strong></p>
+                                                        <p style={styles.alumnoName}><strong>{alumno.nombre} {alumno.apellidos}</strong></p>
                                                         <p style={styles.alumnoEmail}>{alumno.email}</p>
                                                     </div>
                                                     <button 
                                                         style={styles.btnDeleteSmall}
-                                                        onClick={() => handleEliminarAsoc(alumno.id_alumno_grupo)}
+                                                        onClick={() => {
+                                                            // Necesitamos encontrar el id_alumno_grupo de las matriculaciones
+                                                            const matriculacion = alumno.matriculaciones.find(m => m.id_grupo === selectedGrupo.id_grupo);
+                                                            if (matriculacion) handleEliminarAsoc(matriculacion.id_alumno_grupo);
+                                                        }}
                                                     >
                                                         Desvincular
                                                     </button>
@@ -220,6 +349,7 @@ const styles = {
         backgroundColor: 'white', padding: '20px', borderRadius: '12px', 
         boxShadow: '0 4px 10px rgba(0,0,0,0.1)', minHeight: '400px' 
     },
+    detailsHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '10px' },
     noSelection: {
         backgroundColor: '#f9f9f9', borderRadius: '12px', border: '2px dashed #ccc',
         height: '400px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#888'
@@ -251,6 +381,14 @@ const styles = {
         padding: '10px 20px', backgroundColor: '#4CAF50', color: 'white',
         border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold'
     },
+    btnAsociar: {
+        padding: '8px 15px', backgroundColor: '#2196F3', color: 'white',
+        border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.9rem'
+    },
+    btnCancel: {
+        padding: '8px 15px', backgroundColor: '#666', color: 'white',
+        border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.9rem'
+    },
     cardHeader: {
         display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '5px'
     },
@@ -258,6 +396,30 @@ const styles = {
         background: 'none', border: 'none', color: '#ff5252', fontSize: '1.2rem',
         cursor: 'pointer', lineHeight: '1', padding: '0 5px'
     },
+    // Estilos para el buscador
+    searchContainer: {
+        backgroundColor: '#f5f5f5', padding: '15px', borderRadius: '8px', marginBottom: '15px',
+        border: '1px solid #ddd'
+    },
+    searchInput: {
+        width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #ccc', boxSizing: 'border-box'
+    },
+    searchResults: {
+        marginTop: '10px', maxHeight: '200px', overflowY: 'auto', backgroundColor: 'white',
+        borderRadius: '6px', border: '1px solid #eee'
+    },
+    searchResultItem: {
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+        padding: '10px', borderBottom: '1px solid #f0f0f0'
+    },
+    searchResultName: { fontSize: '0.9rem', margin: 0 },
+    searchResultEmail: { fontSize: '0.75rem', color: '#888', margin: 0 },
+    btnAddSmall: {
+        padding: '5px 10px', backgroundColor: '#4CAF50', color: 'white',
+        border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem'
+    },
+    searchPlaceholder: { textAlign: 'center', padding: '10px', color: '#888', fontSize: '0.85rem' },
+
     // ESTILOS MODAL
     modalOverlay: {
         position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
@@ -273,7 +435,8 @@ const styles = {
     formGroup: { display: 'flex', flexDirection: 'column', gap: '5px' },
     modalInput: { padding: '10px', borderRadius: '6px', border: '1px solid #ccc' },
     btnSave: { padding: '12px', backgroundColor: '#4CAF50', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '1rem' },
-    loaderContainer: { textAlign: 'center', padding: '50px' }
+    loaderContainer: { textAlign: 'center', padding: '50px' },
+    loaderContainerSmall: { textAlign: 'center', padding: '20px', color: '#666' }
 };
 
 export default GruposSeccion;
