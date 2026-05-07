@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import api from "../api/axios";
+import { Edit2, Trash2 } from "lucide-react";
 
 const PeriodosPagoSeccion = () => {
 
@@ -12,6 +13,9 @@ const PeriodosPagoSeccion = () => {
     const [showModal, setShowModal] = useState(false);
     const [editingId, setEditingId] = useState(null);
     const [formData, setFormData] = useState({ fecha_inicio: "", fecha_final: "" });
+
+    // Estado para el hover de los botones
+    const [hoveredBtn, setHoveredBtn] = useState(null); // formato: 'idPeriodo-tipoAccion'
 
     const fetchPeriodos = useCallback(async (page) => {
         setLoading(true);
@@ -113,15 +117,31 @@ const PeriodosPagoSeccion = () => {
                                         <div style={{ display: 'flex', gap: '8px' }}>
                                             <button
                                                 onClick={() => handleEditClick(p)}
-                                                style={styles.editBtn}
+                                                style={{
+                                                    ...styles.editBtn,
+                                                    backgroundColor: hoveredBtn === `${p.id_periodo}-edit` ? '#aa2c2c' : 'transparent',
+                                                    color: hoveredBtn === `${p.id_periodo}-edit` ? 'white' : '#aa2c2c',
+                                                    transition: '0.2s'
+                                                }}
+                                                onMouseEnter={() => setHoveredBtn(`${p.id_periodo}-edit`)}
+                                                onMouseLeave={() => setHoveredBtn(null)}
+                                                title="Editar periodo"
                                             >
-                                                ✏️
+                                                <Edit2 size={16} />
                                             </button>
                                             <button
                                                 onClick={() => handleDelete(p.id_periodo)}
-                                                style={styles.deleteBtn}
+                                                style={{
+                                                    ...styles.deleteBtn,
+                                                    backgroundColor: hoveredBtn === `${p.id_periodo}-delete` ? '#dc3545' : 'transparent',
+                                                    color: hoveredBtn === `${p.id_periodo}-delete` ? 'white' : '#dc3545',
+                                                    transition: '0.2s'
+                                                }}
+                                                onMouseEnter={() => setHoveredBtn(`${p.id_periodo}-delete`)}
+                                                onMouseLeave={() => setHoveredBtn(null)}
+                                                title="Eliminar periodo"
                                             >
-                                                🗑️
+                                                <Trash2 size={16} />
                                             </button>
                                         </div>
                                     </td>

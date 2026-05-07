@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api/axios.js";
+import { Eye, Edit2, Trash2 } from "lucide-react";
 
 const GruposSeccion = () => {
     const [grupos, setGrupos] = useState([]);
@@ -8,22 +9,40 @@ const GruposSeccion = () => {
     const [alumnosDelGrupo, setAlumnosDelGrupo] = useState([]);
     const [loadingAlumnos, setLoadingAlumnos] = useState(false);
 
+    // Estados para filtros
+    const [filters, setFilters] = useState({
+        profesor: '',
+        nivel: ''
+    });
+
     // Estados para el buscador de alumnos (Añadir a grupo)
     const [showSearch, setShowSearch] = useState(false);
     const [alumnoSearchTerm, setAlumnoSearchTerm] = useState("");
     const [alumnoSearchResults, setAlumnoSearchResults] = useState([]);
     const [isSearchingAlumnos, setIsSearchingAlumnos] = useState(false);
 
-    // Estados para el modal de creación
+    // Estados para el modal de creación y edición
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [modalMode, setModalMode] = useState('create'); // 'create' o 'edit'
+    const [currentGrupoId, setCurrentGrupoId] = useState(null);
     const [newGrupoData, setNewGrupoData] = useState({
         dia: '', hora: '', profesor: '', nivel: '', sala: '', num_max_alumnos: ''
     });
 
+    // Estado para el hover de los botones (usando un objeto para identificar qué botón de qué grupo)
+    const [hoveredBtn, setHoveredBtn] = useState(null); // formato: 'idGrupo-tipoAccion'
+
+    const getCleanParams = () => {
+        const params = { ...filters };
+        if (!params.profesor) delete params.profesor;
+        if (!params.nivel) delete params.nivel;
+        return params;
+    };
+
     const getGrupos = async () => {
         setLoading(true);
         try {
-            const response = await api.get('/api/grupos');
+            const response = await api.get('/api/grupos', { params: getCleanParams() });
             const data = response.data.data || response.data;
             setGrupos(data);
             
@@ -36,6 +55,11 @@ const GruposSeccion = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleFilterChange = (e) => {
+        const { name, value } = e.target;
+        setFilters(prev => ({ ...prev, [name]: value }));
     };
 
     const getAlumnosDelGrupo = async (idGrupo) => {
@@ -53,7 +77,7 @@ const GruposSeccion = () => {
 
     useEffect(() => {
         getGrupos();
-    }, []);
+    }, [filters]);
 
     useEffect(() => {
         if (selectedGrupo) {
@@ -109,17 +133,42 @@ const GruposSeccion = () => {
         }
     };
 
-    const handleCreateGrupo = async (e) => {
+    const handleOpenCreateModal = () => {
+        setModalMode('create');
+        setNewGrupoData({ dia: '', hora: '', profesor: '', nivel: '', sala: '', num_max_alumnos: '' });
+        setIsModalOpen(true);
+    };
+
+    const handleOpenEditModal = (grupo, e) => {
+        e.stopPropagation();
+        setModalMode('edit');
+        setCurrentGrupoId(grupo.id_grupo);
+        setNewGrupoData({
+            dia: grupo.dia,
+            hora: grupo.hora,
+            profesor: grupo.profesor,
+            nivel: grupo.nivel,
+            sala: grupo.sala,
+            num_max_alumnos: grupo.num_max_alumnos
+        });
+        setIsModalOpen(true);
+    };
+
+    const handleFormSubmit = async (e) => {
         e.preventDefault();
         try {
-            await api.post('/api/grupos', newGrupoData);
-            alert("Grupo creado correctamente");
+            if (modalMode === 'create') {
+                await api.post('/api/grupos', newGrupoData);
+                alert("Grupo creado correctamente");
+            } else {
+                await api.put(`/api/grupos/${currentGrupoId}`, newGrupoData);
+                alert("Grupo actualizado correctamente");
+            }
             setIsModalOpen(false);
-            setNewGrupoData({ dia: '', hora: '', profesor: '', nivel: '', sala: '', num_max_alumnos: '' });
             getGrupos();
         } catch (e) {
-            console.error("Error creating grupo:", e);
-            alert("Error al crear el grupo.");
+            console.error(`Error ${modalMode === 'create' ? 'creating' : 'updating'} grupo:`, e);
+            alert(`Error al ${modalMode === 'create' ? 'crear' : 'actualizar'} el grupo.`);
         }
     };
 
@@ -154,7 +203,33 @@ const GruposSeccion = () => {
         <div style={styles.container}>
             <div style={styles.header}>
                 <h2>Gestión de Grupos</h2>
-                <button style={styles.btnCreate} onClick={() => setIsModalOpen(true)}>+ Crear Nuevo Grupo</button>
+                <button style={styles.btnCreate} onClick={handleOpenCreateModal}>+ Crear Nuevo Grupo</button>
+            </div>
+
+            {/* FILTROS */}
+            <div style={styles.filtersRow}>
+                <input
+                    style={styles.filterInput}
+                    type="text"
+                    name="profesor"
+                    placeholder="Filtrar por profesor..."
+                    value={filters.profesor}
+                    onChange={handleFilterChange}
+                />
+                <input
+                    style={styles.filterInput}
+                    type="text"
+                    name="nivel"
+                    placeholder="Filtrar por nivel..."
+                    value={filters.nivel}
+                    onChange={handleFilterChange}
+                />
+                <button 
+                    style={styles.btnReset} 
+                    onClick={() => setFilters({ profesor: '', nivel: '' })}
+                >
+                    Limpiar Filtros
+                </button>
             </div>
             
             {loading && !grupos.length ? (
@@ -174,13 +249,6 @@ const GruposSeccion = () => {
                             >
                                 <div style={styles.cardHeader}>
                                     <h3>{grupo.nivel}</h3>
-                                    <button 
-                                        style={styles.btnDeleteIcon} 
-                                        onClick={(e) => handleDeleteGrupo(grupo.id_grupo, e)}
-                                        title="Eliminar grupo"
-                                    >
-                                        &times;
-                                    </button>
                                 </div>
                                 <p><strong>{grupo.dia} ({grupo.hora})</strong></p>
                                 <p style={styles.cardInfo}>Profesor: {grupo.profesor}</p>
@@ -189,6 +257,48 @@ const GruposSeccion = () => {
                                     <span style={styles.badge}>
                                         {grupo.num_alumnos} / {grupo.num_max_alumnos} Alumnos
                                     </span>
+                                </div>
+                                
+                                <div style={styles.cardActionsFooter}>
+                                    <button 
+                                        style={{
+                                            ...styles.actionBtnIcon,
+                                            backgroundColor: hoveredBtn === `${grupo.id_grupo}-view` ? '#f0f0f0' : 'transparent',
+                                            color: hoveredBtn === `${grupo.id_grupo}-view` ? '#2196F3' : 'inherit'
+                                        }}
+                                        onMouseEnter={() => setHoveredBtn(`${grupo.id_grupo}-view`)}
+                                        onMouseLeave={() => setHoveredBtn(null)}
+                                        onClick={(e) => { e.stopPropagation(); setSelectedGrupo(grupo); }}
+                                        title="Ver detalles"
+                                    >
+                                        <Eye size={18} />
+                                    </button>
+                                    <button 
+                                        style={{
+                                            ...styles.actionBtnIcon,
+                                            backgroundColor: hoveredBtn === `${grupo.id_grupo}-edit` ? '#f0f0f0' : 'transparent',
+                                            color: hoveredBtn === `${grupo.id_grupo}-edit` ? '#4CAF50' : 'inherit'
+                                        }}
+                                        onMouseEnter={() => setHoveredBtn(`${grupo.id_grupo}-edit`)}
+                                        onMouseLeave={() => setHoveredBtn(null)}
+                                        onClick={(e) => handleOpenEditModal(grupo, e)}
+                                        title="Modificar grupo"
+                                    >
+                                        <Edit2 size={18} />
+                                    </button>
+                                    <button 
+                                        style={{
+                                            ...styles.actionBtnIconDelete,
+                                            backgroundColor: hoveredBtn === `${grupo.id_grupo}-delete` ? '#ffebee' : 'transparent',
+                                            color: '#ff5252'
+                                        }}
+                                        onMouseEnter={() => setHoveredBtn(`${grupo.id_grupo}-delete`)}
+                                        onMouseLeave={() => setHoveredBtn(null)}
+                                        onClick={(e) => handleDeleteGrupo(grupo.id_grupo, e)}
+                                        title="Eliminar grupo"
+                                    >
+                                        <Trash2 size={18} />
+                                    </button>
                                 </div>
                             </div>
                         ))}
@@ -286,15 +396,15 @@ const GruposSeccion = () => {
                 </div>
             )}
 
-            {/* MODAL CREACIÓN GRUPO */}
+            {/* MODAL CREACIÓN/EDICIÓN GRUPO */}
             {isModalOpen && (
                 <div style={styles.modalOverlay}>
                     <div style={styles.modalContent}>
                         <div style={styles.modalHeader}>
-                            <h3>Crear Nuevo Grupo</h3>
+                            <h3>{modalMode === 'create' ? 'Crear Nuevo Grupo' : 'Modificar Grupo'}</h3>
                             <button style={styles.closeBtn} onClick={() => setIsModalOpen(false)}>&times;</button>
                         </div>
-                        <form onSubmit={handleCreateGrupo} style={styles.modalForm}>
+                        <form onSubmit={handleFormSubmit} style={styles.modalForm}>
                             <div style={styles.formGrid}>
                                 <div style={styles.formGroup}>
                                     <label>Nivel</label>
@@ -321,7 +431,9 @@ const GruposSeccion = () => {
                                     <input type="number" placeholder="Ej: 15" value={newGrupoData.num_max_alumnos} onChange={e => setNewGrupoData({...newGrupoData, num_max_alumnos: e.target.value})} style={styles.modalInput} required />
                                 </div>
                             </div>
-                            <button type="submit" style={styles.btnSave}>Crear Grupo</button>
+                            <button type="submit" style={styles.btnSave}>
+                                {modalMode === 'create' ? 'Crear Grupo' : 'Guardar Cambios'}
+                            </button>
                         </form>
                     </div>
                 </div>
@@ -436,7 +548,36 @@ const styles = {
     modalInput: { padding: '10px', borderRadius: '6px', border: '1px solid #ccc' },
     btnSave: { padding: '12px', backgroundColor: '#4CAF50', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '1rem' },
     loaderContainer: { textAlign: 'center', padding: '50px' },
-    loaderContainerSmall: { textAlign: 'center', padding: '20px', color: '#666' }
+    loaderContainerSmall: { textAlign: 'center', padding: '20px', color: '#666' },
+    filtersRow: {
+        display: 'flex', gap: '15px', marginBottom: '20px', alignItems: 'center',
+        flexWrap: 'wrap', backgroundColor: 'white', padding: '15px', borderRadius: '12px',
+        boxShadow: '0 2px 5px rgba(0,0,0,0.05)'
+    },
+    filterInput: {
+        padding: '10px', borderRadius: '8px', border: '1px solid #ddd', minWidth: '200px'
+    },
+    btnReset: {
+        padding: '10px 15px', backgroundColor: '#f5f5f5', color: '#666',
+        border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontSize: '0.9rem'
+    },
+    cardActions: {
+        display: 'flex', gap: '8px'
+    },
+    actionBtnIcon: {
+        background: 'none', border: 'none', fontSize: '1.2rem', cursor: 'pointer',
+        padding: '5px', borderRadius: '4px', transition: '0.2s',
+        display: 'flex', alignItems: 'center', justifyContent: 'center'
+    },
+    actionBtnIconDelete: {
+        background: 'none', border: 'none', fontSize: '1rem', cursor: 'pointer',
+        padding: '4px', borderRadius: '4px', transition: '0.2s',
+        display: 'flex', alignItems: 'center', justifyContent: 'center'
+    },
+    cardActionsFooter: {
+        display: 'flex', justifyContent: 'flex-end', gap: '5px', marginTop: '15px',
+        borderTop: '1px solid #f0f0f0', paddingTop: '10px'
+    }
 };
 
 export default GruposSeccion;

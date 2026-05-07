@@ -10,9 +10,21 @@ use Illuminate\Http\JsonResponse;
 class GrupoController extends Controller
 {
 
-    public function index() {
+    public function index(\Illuminate\Http\Request $request) {
 
-        $grupos = Grupo::withCount('asociacionesConAlumnos')->get();
+        $query = Grupo::withCount('asociacionesConAlumnos');
+
+        // Filtro por Profesor (Insensible a mayúsculas y tildes - para PostgreSQL)
+        $query->when($request->profesor, function ($q, $profesor) {
+            $q->whereRaw('unaccent(profesor) ilike unaccent(?)', ["%" . $profesor . "%"]);
+        });
+
+        // Filtro por Nivel (Insensible a mayúsculas y tildes - para PostgreSQL)
+        $query->when($request->nivel, function ($q, $nivel) {
+            $q->whereRaw('unaccent(nivel) ilike unaccent(?)', ["%" . $nivel . "%"]);
+        });
+
+        $grupos = $query->get();
 
         return GrupoResource::collection($grupos);
 

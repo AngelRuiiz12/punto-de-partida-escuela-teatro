@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import api from "../api/axios.js";
+import { Users, BookOpen, Clock } from "lucide-react";
 
 const AdminInicioSeccion = () => {
   const [alumnosTotal, setAlumnosTotal] = useState(0);
@@ -46,19 +47,19 @@ const AdminInicioSeccion = () => {
         label: "Alumnos totales",
         value: alumnosTotal,
         detail: "Apuntados en la academia",
-        icon: "👥",
+        icon: <Users size={28} color="#aa2c2c" />,
       },
       {
         label: "Grupos",
         value: gruposTotal,
         detail: "Grupos activos registrados",
-        icon: "📚",
+        icon: <BookOpen size={28} color="#aa2c2c" />,
       },
       {
         label: "Pagos pendientes",
         value: pagosPendientesTotal,
         detail: "Pendientes de validación",
-        icon: "⏳",
+        icon: <Clock size={28} color="#aa2c2c" />,
       },
     ],
     [alumnosTotal, gruposTotal, pagosPendientesTotal],
@@ -233,7 +234,8 @@ const styles = {
     justifyContent: "space-between",
   },
   metricIcon: {
-    fontSize: "1.5rem",
+    display: "flex",
+    alignItems: "center",
   },
   metricLabel: {
     color: "#7d7d7d",

@@ -57,12 +57,12 @@ class AlumnoController extends Controller
     {
         $query = Alumno::with('asociacionesConGrupos.grupo');
 
-        // Filtro de búsqueda (Nombre, Apellidos o Email)
+        // Filtro de búsqueda (Nombre, Apellidos o Email - Insensible a mayúsculas y tildes)
         $query->when($request->search, function ($q, $search) {
             $q->where(function ($sub) use ($search) {
-                $sub->where('nombre', 'like', "%{$search}%")
-                    ->orWhere('apellidos', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
+                $sub->whereRaw('unaccent(nombre) ilike unaccent(?)', ["%{$search}%"])
+                    ->orWhereRaw('unaccent(apellidos) ilike unaccent(?)', ["%{$search}%"])
+                    ->orWhereRaw('unaccent(email) ilike unaccent(?)', ["%{$search}%"]);
             });
         });
 
