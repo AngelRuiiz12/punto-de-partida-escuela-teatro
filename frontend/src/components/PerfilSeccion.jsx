@@ -197,7 +197,7 @@ const PerfilSeccion = () => {
                   key={matriculacion.id_alumno_grupo}
                   style={styles.badge}
                 >
-                  {matriculacion.curso} - {matriculacion.nombre_grupo}
+                  {matriculacion.curso} - {matriculacion.id_grupo}
                 </span>
               ))}
             </div>
