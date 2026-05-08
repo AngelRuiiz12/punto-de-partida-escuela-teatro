@@ -1,5 +1,14 @@
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { 
+  Home, 
+  Users, 
+  BookOpen, 
+  CreditCard, 
+  Calendar, 
+  FileText, 
+  LogOut 
+} from "lucide-react";
 
 const AdminPanel = () => {
 
@@ -28,7 +37,7 @@ const AdminPanel = () => {
             to={''}
             end
           >
-            🏠 Inicio
+            <Home size={18} style={styles.navIcon} /> Inicio
           </NavLink>
           <NavLink
             style={({ isActive }) => ({
@@ -38,7 +47,17 @@ const AdminPanel = () => {
             className={'adminNavLink'}
             to={'alumnos'}
           >
-            👥 Alumnos
+            <Users size={18} style={styles.navIcon} /> Alumnos
+          </NavLink>
+          <NavLink
+            style={({ isActive }) => ({
+              ...styles.sidebarButton,
+              ...(isActive && styles.sidebarButtonActive),
+            })}
+            className={'adminNavLink'}
+            to={'grupos'}
+          >
+            <BookOpen size={18} style={styles.navIcon} /> Grupos
           </NavLink>
           <NavLink
             style={({ isActive }) => ({
@@ -48,7 +67,17 @@ const AdminPanel = () => {
             className={'adminNavLink'}
             to={'pagos'}
           >
-            💳 Pagos
+            <CreditCard size={18} style={styles.navIcon} /> Pagos
+          </NavLink>
+          <NavLink
+              style={({ isActive }) => ({
+                ...styles.sidebarButton,
+                ...(isActive && styles.sidebarButtonActive),
+              })}
+              className={'adminNavLink'}
+              to={'periodos-pago'}
+          >
+            <Calendar size={18} style={styles.navIcon} /> Periodos pago
           </NavLink>
           <NavLink
             style={({ isActive }) => ({
@@ -58,10 +87,10 @@ const AdminPanel = () => {
             className={'adminNavLink'}
             to={'facturacion'}
           >
-            📄 Facturación
+            <FileText size={18} style={styles.navIcon} /> Facturación
           </NavLink>
           <button onClick={handleLogout} style={styles.logoutBtn}>
-            Cerrar Sesión
+            <LogOut size={18} style={styles.navIcon} /> Cerrar Sesión
           </button>
         </div>
 
@@ -156,6 +185,13 @@ const styles = {
     cursor: "pointer",
     fontWeight: "bold",
     marginTop: 'auto',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  navIcon: {
+    marginRight: '10px',
+    verticalAlign: 'middle',
   }
 };
 
