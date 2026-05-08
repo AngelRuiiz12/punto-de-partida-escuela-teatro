@@ -100,7 +100,7 @@ const AlumnoDashboard = () => {
           {alumnoData?.nombre + " " + alumnoData?.apellidos ||
             "Usuario sin nombre"}
         </h1>
-        <Outlet context={{ alumnoData, grupos, pagos }} />
+        <Outlet context={{ alumnoData, setAlumnoData, grupos, pagos }} />
       </div>
     </div>
   );
