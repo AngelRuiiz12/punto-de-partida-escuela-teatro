@@ -11,6 +11,11 @@ const PagosSeccion = () => {
     const [nextPageExists, setNextPageExists] = useState(false);
     const [prevPageExists, setPrevPageExists] = useState(false);
 
+    // Estado para el Modal
+    const [selectedPago, setSelectedPago] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [pendingStatus, setPendingStatus] = useState("");
+
     // Estado local para el filtro de apellido.
     const [searchTerm, setSearchTerm] = useState("");
 
@@ -22,6 +27,8 @@ const PagosSeccion = () => {
         apellido: "",
         page: 1
     });
+
+    const statusOptions = ["VALIDADO", "RECHAZADO", "PENDIENTE"];
 
     const formatter = useMemo(() => new Intl.DateTimeFormat('es-ES', {
         dateStyle: 'medium'
@@ -49,6 +56,21 @@ const PagosSeccion = () => {
         }
     };
 
+    const handleUpdateStatus = async () => {
+        try {
+            await api.post('/api/pagos/cambiar-estado', {
+                id_pago: selectedPago.id_pago,
+                estado: pendingStatus
+            });
+            alert("Estado actualizado a " + pendingStatus + " para pago #" + selectedPago.id_pago);
+            setIsModalOpen(false);
+            getPagos(); // Refrescar lista
+        } catch (err) {
+            console.error("Error updating status:", err);
+            alert("No se pudo actualizar el estado.");
+        }
+    };
+
     const getInitialData = async () => {
         try {
             const [resPeriodos, resGrupos] = await Promise.all([
@@ -62,31 +84,28 @@ const PagosSeccion = () => {
         }
     };
 
-    // Debounce Effect: Actualiza el filtro de apellido 500ms después de que el usuario deja de escribir
+    // Debounce Effect
     useEffect(() => {
         const delayDebounceFn = setTimeout(() => {
             setFilters(prev => ({
                 ...prev,
                 apellido: searchTerm,
-                page: 1 // Reiniciar a pág 1 al buscar
+                page: 1
             }));
         }, 500);
 
         return () => clearTimeout(delayDebounceFn);
     }, [searchTerm]);
 
-    // Handler específico para el input de apellido
     const handleApellidoChange = (e) => {
         setSearchTerm(e.target.value);
     };
 
-    // Handler para el resto de filtros (selects y paginación)
     const handleFilterChange = (e) => {
         const { name, value } = e.target;
         setFilters(prev => ({
             ...prev,
             [name]: value,
-            // Si el cambio NO es la página, volvemos a la 1
             page: name === "page" ? value : 1
         }));
     };
@@ -167,7 +186,7 @@ const PagosSeccion = () => {
                         const currentStatus = statusColors[pago.estado.toLowerCase()] || { bg: '#eee', text: '#333' };
 
                         return (
-                            <div key={pago.id_pago} style={styles.pagoCard}>
+                            <div key={pago.id_pago} style={styles.pagoCard} className="pago-card-hover">
                                 <div style={styles.pagoHeader}>
                                     <span>Alumno: {pago.alumno.nombre} {pago.alumno.apellidos} #{pago.id_alumno}</span>
                                     <span style={styles.pagoSubtext}>ID Pago: {pago.id_pago}</span>
@@ -187,12 +206,24 @@ const PagosSeccion = () => {
                                     {pago.importe}€
                                 </div>
 
-                                <div style={{
-                                    ...styles.badge,
-                                    backgroundColor: currentStatus.bg,
-                                    color: currentStatus.text
-                                }}>
-                                    {pago.estado}
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'center' }}>
+                                    <div style={{
+                                        ...styles.badge,
+                                        backgroundColor: currentStatus.bg,
+                                        color: currentStatus.text
+                                    }}>
+                                        {pago.estado}
+                                    </div>
+                                    <button
+                                        style={styles.updateButton}
+                                        onClick={() => {
+                                            setSelectedPago(pago);
+                                            setPendingStatus(pago.estado); // Inicializamos con el estado actual
+                                            setIsModalOpen(true);
+                                        }}
+                                    >
+                                        Gestionar
+                                    </button>
                                 </div>
                             </div>
                         );
@@ -240,6 +271,48 @@ const PagosSeccion = () => {
                             Siguiente
                         </button>
                     )}
+                </div>
+            )}
+
+            {/* Modal de Actualización */}
+            {isModalOpen && selectedPago && (
+                <div style={styles.overlay}>
+                    <div style={styles.modal}>
+                        <h3 style={{ marginTop: 0 }}>Gestionar Pago</h3>
+                        <div style={{ marginBottom: '15px', fontSize: '0.9rem', lineHeight: '1.4' }}>
+                            <p><strong>ID Pago:</strong> {selectedPago.id_pago}</p>
+                            <p><strong>Alumno:</strong> {selectedPago.alumno.nombre} {selectedPago.alumno.apellidos}</p>
+                            <p><strong>Importe:</strong> {selectedPago.importe}€</p>
+                        </div>
+
+                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.9rem' }}>Estado:</label>
+                        <select
+                            style={{ ...styles.filtersBox, width: '100%', marginBottom: '20px' }}
+                            value={pendingStatus}
+                            onChange={(e) => setPendingStatus(e.target.value)}
+                        >
+                            {statusOptions.map(opt => (
+                                <option key={opt} value={opt}>
+                                    {opt.charAt(0) + opt.slice(1).toLowerCase()}
+                                </option>
+                            ))}
+                        </select>
+
+                        <div style={{ display: 'flex', gap: '10px' }}>
+                            <button
+                                style={{ ...styles.paginationButton, flex: 1, backgroundColor: '#aa2c2c', color: 'white', border: 'none' }}
+                                onClick={handleUpdateStatus}
+                            >
+                                Confirmar
+                            </button>
+                            <button
+                                style={{ ...styles.paginationButton, flex: 1, backgroundColor: '#eee' }}
+                                onClick={() => setIsModalOpen(false)}
+                            >
+                                Cerrar
+                            </button>
+                        </div>
+                    </div>
                 </div>
             )}
 
@@ -356,6 +429,33 @@ const styles = {
         cursor: 'pointer',
         backgroundColor: 'white',
         transition: '0.2s'
+    },
+    updateButton: {
+        fontSize: '0.75rem',
+        padding: '5px 10px',
+        cursor: 'pointer',
+        borderRadius: '6px',
+        border: '1px solid #ddd',
+        backgroundColor: '#f8f9fa'
+    },
+    overlay: {
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '100vw',
+        height: '100vh',
+        backgroundColor: 'rgba(0,0,0,0.6)',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        zIndex: 1000
+    },
+    modal: {
+        backgroundColor: 'white',
+        padding: '30px',
+        borderRadius: '15px',
+        width: '380px',
+        boxShadow: '0 10px 25px rgba(0,0,0,0.2)'
     }
 };
 
