@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import api from "../../api/axios";
+import { 
+  Home, 
+  User, 
+  CreditCard, 
+  PlusCircle, 
+  LogOut 
+} from "lucide-react";
 
 const AlumnoDashboard = () => {
   const [alumnoData, setAlumnoData] = useState(null);
@@ -52,44 +59,44 @@ const AlumnoDashboard = () => {
           to=""
           end
           style={({ isActive }) => ({
-            ...styles.sidebarLink,
-            ...(isActive && styles.sidebarLinkActive),
+            ...styles.sidebarButton,
+            ...(isActive && styles.sidebarButtonActive),
           })}
         >
-          🏠 Inicio
+          <Home size={18} style={styles.navIcon} /> Inicio
         </NavLink>
         <NavLink
           to="perfil"
           end
           style={({ isActive }) => ({
-            ...styles.sidebarLink,
-            ...(isActive && styles.sidebarLinkActive),
+            ...styles.sidebarButton,
+            ...(isActive && styles.sidebarButtonActive),
           })}
         >
-          👤 Ver perfil
+          <User size={18} style={styles.navIcon} /> Ver perfil
         </NavLink>
         <NavLink
           to="realizados"
           end
           style={({ isActive }) => ({
-            ...styles.sidebarLink,
-            ...(isActive && styles.sidebarLinkActive),
+            ...styles.sidebarButton,
+            ...(isActive && styles.sidebarButtonActive),
           })}
         >
-          💳 Pagos realizados
+          <CreditCard size={18} style={styles.navIcon} /> Pagos realizados
         </NavLink>
         <NavLink
           to="nuevo"
           end
           style={({ isActive }) => ({
-            ...styles.sidebarLink,
-            ...(isActive && styles.sidebarLinkActive),
+            ...styles.sidebarButton,
+            ...(isActive && styles.sidebarButtonActive),
           })}
         >
-          ➕ Nuevo pago
+          <PlusCircle size={18} style={styles.navIcon} /> Nuevo pago
         </NavLink>
         <button onClick={handleLogout} style={styles.logoutBtn}>
-          Cerrar Sesión
+          <LogOut size={18} style={styles.navIcon} /> Cerrar Sesión
         </button>
       </div>
 
@@ -110,46 +117,49 @@ const styles = {
   container: {
     display: "flex",
     height: "100vh",
-    fontFamily: "'Segoe UI', Tahoma, sans-serif",
-    backgroundColor: "#f5f7fb",
+    fontFamily: "Arial, sans-serif",
+    backgroundColor: "#f2f2f2",
+    overflow: "hidden",
   },
   sidebar: {
-    width: "240px",
+    width: "250px",
     backgroundColor: "#aa2c2c",
     color: "white",
     padding: "20px",
     display: "flex",
     flexDirection: "column",
+    height: "100vh",
+    position: "sticky",
+    top: 0,
+    boxSizing: "border-box",
   },
   sidebarTitle: {
+    fontSize: "1.2rem",
     marginBottom: "30px",
-    fontSize: "1.5rem",
+    textAlign: "center",
   },
-  sidebarLink: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "10px",
+  sidebarButton: {
+    backgroundColor: "transparent",
     textDecoration: "none",
     color: "white",
-    padding: "12px 10px",
-    borderRadius: "8px",
-    marginBottom: "10px",
-    fontSize: "17px",
-    transition: "all 0.3s ease",
+    textAlign: "left",
+    padding: "12px",
+    marginTop: "10px",
+    border: "1px solid rgba(255,255,255,0.2)",
+    borderRadius: "6px",
     cursor: "pointer",
-    backgroundColor: "transparent",
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
+    transition: "0.3s",
+    display: "flex",
+    alignItems: "center",
   },
-  sidebarLinkActive: {
+  sidebarButtonActive: {
     backgroundColor: "rgba(255, 255, 255, 0.25)",
     fontWeight: "700",
     boxShadow: "inset 0 2px 4px rgba(0, 0, 0, 0.1)",
   },
   content: {
-    flex: 1,
-    padding: "30px",
+    flexGrow: 1,
+    padding: "40px",
     overflowY: "auto",
   },
   logoutBtn: {
@@ -161,6 +171,13 @@ const styles = {
     cursor: "pointer",
     fontWeight: "bold",
     marginTop: "auto",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  navIcon: {
+    marginRight: "10px",
+    verticalAlign: "middle",
   },
 };
 
