@@ -94,7 +94,12 @@ class AlumnoController extends Controller
         $alumno = Alumno::findOrFail($req->id_alumno);
         $grupo = Grupo::findOrFail($req->id_grupo);
 
-        $asoc = RelacionAlumnoGrupo::create($req->all());
+
+        $asoc = RelacionAlumnoGrupo::create([
+            'id_alumno' => $req->id_alumno,
+            'id_grupo' => $req->id_grupo,
+            'curso' => $grupo->curso,
+        ]);
 
         return response()->json([
             'status' => 'success',

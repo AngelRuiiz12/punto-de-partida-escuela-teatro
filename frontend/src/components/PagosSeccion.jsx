@@ -164,7 +164,7 @@ const PagosSeccion = () => {
                     <option value="">Grupo</option>
                     {grupos.map(grupo => (
                         <option key={grupo.id_grupo} value={grupo.id_grupo}>
-                            {`Grupo ${grupo.id_grupo} | ${grupo.dia} ${grupo.hora} - ${grupo.profesor}`}
+                            {`Grupo ${grupo.id_grupo} | ${grupo.dia} ${grupo.hora} - ${grupo.profesor} | Curso ${grupo.curso}`}
                         </option>
                     ))}
                 </select>

@@ -12,7 +12,7 @@ class GrupoController extends Controller
 
     public function index(\Illuminate\Http\Request $request) {
 
-        $query = Grupo::withCount('asociacionesConAlumnos');
+        $query = Grupo::withCount('asociacionesConAlumnos')->orderBy('curso', 'desc');
 
         // Filtro por Profesor (Insensible a mayúsculas y tildes - para PostgreSQL)
         $query->when($request->profesor, function ($q, $profesor) {
@@ -22,6 +22,10 @@ class GrupoController extends Controller
         // Filtro por Nivel (Insensible a mayúsculas y tildes - para PostgreSQL)
         $query->when($request->nivel, function ($q, $nivel) {
             $q->whereRaw('unaccent(nivel) ilike unaccent(?)', ["%" . $nivel . "%"]);
+        });
+
+        $query->when($request->curso, function ($q, $curso) {
+            $q->where('curso', $curso);
         });
 
         $grupos = $query->get();
@@ -45,6 +49,16 @@ class GrupoController extends Controller
             'status' => 'success',
             'message' => 'Grupo eliminado correctamente'
         ]);
+    }
+
+    public function update(CreateGrupoRequest $request, $id): GrupoResource {
+
+        $grupo = Grupo::findOrFail($id);
+
+        $grupo->update($request->validated());
+
+        return new GrupoResource($grupo->load('asociacionesConAlumnos.alumno'));
+
     }
 
 }

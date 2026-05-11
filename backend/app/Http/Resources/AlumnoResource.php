@@ -26,7 +26,7 @@ class AlumnoResource extends JsonResource
                     'id_alumno_grupo' => $asoc->id_alumno_grupo,
                     'id_grupo' => $asoc->id_grupo,
                     'nombre_grupo' => $g ? "{$g->nivel} - {$g->dia} ({$g->hora})" : 'Grupo Desconocido',
-                    'curso' => $asoc->curso,
+                    'curso' => $asoc->grupo->curso,
                 ];
             })
         ];

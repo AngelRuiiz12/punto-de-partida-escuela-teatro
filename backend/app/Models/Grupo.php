@@ -19,7 +19,8 @@ class Grupo extends Model
         'profesor',
         'nivel',
         'sala',
-        'num_max_alumnos'
+        'num_max_alumnos',
+        'curso'
     ];
 
     protected $hidden = [

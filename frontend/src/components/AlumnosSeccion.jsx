@@ -8,10 +8,8 @@ const AlumnosSeccion = () => {
     const [nextPageExists, setNextPageExists] = useState(false);
     const [previousPageExists, setPreviousPageExists] = useState(false);
 
-    // Estado local para el término de búsqueda (con debounce)
     const [searchTerm, setSearchTerm] = useState("");
 
-    // Estructura de filtros inspirada en el trabajo de tu compañero (PagosSeccion)
     const [filters, setFilters] = useState({
         search: "",
         id_grupo: "",
@@ -19,11 +17,6 @@ const AlumnosSeccion = () => {
         page: 1
     });
 
-    // Estados para el formulario de asociación rápida
-    const [selectedGroups, setSelectedGroups] = useState({});
-    const [cursos, setCursos] = useState({});
-
-    // Helper para limpiar parámetros (estilo PagosSeccion)
     const getCleanParams = useCallback(() => {
         const params = { ...filters };
         if (!params.search) delete params.search;
@@ -37,11 +30,9 @@ const AlumnosSeccion = () => {
         try {
             const response = await api.get('/api/alumnos', { params: getCleanParams() });
             const { data, links } = response.data;
-
             setAlumnos(data);
             setNextPageExists(links.next !== null);
             setPreviousPageExists(links.prev !== null);
-
         } catch (e) {
             console.error("Error fetching alumnos:", e);
         } finally {
@@ -58,7 +49,6 @@ const AlumnosSeccion = () => {
         }
     }
 
-    // Efecto Debounce para la búsqueda (500ms)
     useEffect(() => {
         const delayDebounceFn = setTimeout(() => {
             setFilters(prev => ({ ...prev, search: searchTerm, page: 1 }));
@@ -79,17 +69,15 @@ const AlumnosSeccion = () => {
         setFilters(prev => ({
             ...prev,
             [name]: type === 'checkbox' ? checked : value,
-            page: 1 // Siempre volvemos a pág 1 al filtrar
+            page: 1
         }));
     };
 
-    // Estados para los modales
-    const [modalMode, setModalMode] = useState(null); // 'detalles', 'asociar', 'modificar'
+    const [modalMode, setModalMode] = useState(null);
     const [selectedAlumno, setSelectedAlumno] = useState(null);
 
-    // Estados para los formularios en los modales
     const [formData, setFormData] = useState({ nombre: '', apellidos: '', email: '', telefono: '' });
-    const [newAsoc, setNewAsoc] = useState({ id_grupo: '', curso: '' });
+    const [newAsoc, setNewAsoc] = useState({ id_grupo: '' });
 
     const openModal = (alumno, mode) => {
         setSelectedAlumno(alumno);
@@ -102,7 +90,7 @@ const AlumnosSeccion = () => {
                 telefono: alumno.telefono
             });
         }
-        setNewAsoc({ id_grupo: '', curso: '' });
+        setNewAsoc({ id_grupo: '' });
     };
 
     const closeModal = () => {
@@ -125,24 +113,24 @@ const AlumnosSeccion = () => {
 
     const handleAsociar = async (e) => {
         e.preventDefault();
-        if (!newAsoc.id_grupo || !newAsoc.curso) {
-            alert("Por favor, selecciona un grupo y escribe el curso.");
+        if (!newAsoc.id_grupo) {
+            alert("Por favor, selecciona un grupo.");
             return;
         }
 
         try {
             await api.post('/api/alumnos/grupos/asociar', {
                 id_alumno: selectedAlumno.id_alumno,
-                id_grupo: newAsoc.id_grupo,
-                curso: newAsoc.curso
+                id_grupo: newAsoc.id_grupo
             });
             alert("Alumno asociado correctamente");
             getAlumnos();
-            // Actualizamos el alumno seleccionado localmente para que el modal refleje el cambio
-            const res = await api.get('/api/alumnos'); // Refrescar para obtener datos actualizados
+
+            // Refresh local selected student data
+            const res = await api.get('/api/alumnos', { params: getCleanParams() });
             const updated = res.data.data.find(a => a.id_alumno === selectedAlumno.id_alumno);
             setSelectedAlumno(updated);
-            setNewAsoc({ id_grupo: '', curso: '' });
+            setNewAsoc({ id_grupo: '' });
         } catch (e) {
             console.error("Error associating alumno:", e);
             alert("Error al asociar el alumno.");
@@ -155,8 +143,7 @@ const AlumnosSeccion = () => {
             await api.delete(`/api/alumnos/grupos/asociar/${idAsoc}`);
             alert("Asociación eliminada");
             getAlumnos();
-            // Refrescar modal
-            const res = await api.get('/api/alumnos');
+            const res = await api.get('/api/alumnos', { params: getCleanParams() });
             const updated = res.data.data.find(a => a.id_alumno === selectedAlumno.id_alumno);
             setSelectedAlumno(updated);
         } catch (e) {
@@ -167,7 +154,7 @@ const AlumnosSeccion = () => {
     return (
         <div style={styles.card}>
             <h2>Listado de Alumnos</h2>
-            
+
             <div style={styles.filtersRow}>
                 <input
                     style={styles.nameFilter}
@@ -177,17 +164,17 @@ const AlumnosSeccion = () => {
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
 
-                <select 
-                    style={styles.filtersBox} 
-                    name="id_grupo" 
-                    value={filters.id_grupo} 
+                <select
+                    style={styles.filtersBox}
+                    name="id_grupo"
+                    value={filters.id_grupo}
                     onChange={handleFilterChange}
                     disabled={filters.sin_grupo}
                 >
                     <option value="">Filtrar por Grupo (Todos)</option>
                     {grupos.map(g => (
                         <option key={g.id_grupo} value={g.id_grupo}>
-                            {g.nivel} - {g.dia} ({g.hora})
+                            {g.nivel} - {g.dia} ({g.hora}) [Curso: {g.curso}]
                         </option>
                     ))}
                 </select>
@@ -216,8 +203,8 @@ const AlumnosSeccion = () => {
                                 <p style={{fontSize: '0.85rem', color: '#666', marginBottom: '4px'}}>{alumno.email}</p>
                                 <p style={{fontSize: '0.9rem', color: '#444'}}>
                                     <strong>Grupo(s):</strong> {alumno.matriculaciones && alumno.matriculaciones.length > 0
-                                        ? alumno.matriculaciones.map(m => `${m.nombre_grupo} (${m.curso})`).join(', ')
-                                        : <span style={{color: '#d32f2f', fontStyle: 'italic'}}>Sin grupo</span>}
+                                    ? alumno.matriculaciones.map(m => `${m.nombre_grupo} (${m.curso})`).join(', ')
+                                    : <span style={{color: '#d32f2f', fontStyle: 'italic'}}>Sin grupo</span>}
                                 </p>
                             </div>
 
@@ -235,7 +222,6 @@ const AlumnosSeccion = () => {
                 )}
             </div>
 
-            {/* MODALES */}
             {modalMode && (
                 <div style={styles.modalOverlay}>
                     <div style={styles.modalContent}>
@@ -294,10 +280,11 @@ const AlumnosSeccion = () => {
                                         <select style={styles.modalSelect} value={newAsoc.id_grupo} onChange={e => setNewAsoc({...newAsoc, id_grupo: e.target.value})}>
                                             <option value="">Seleccionar Grupo</option>
                                             {grupos.map(g => (
-                                                <option key={g.id_grupo} value={g.id_grupo}>{g.nivel} - {g.dia} ({g.hora})</option>
+                                                <option key={g.id_grupo} value={g.id_grupo}>
+                                                    {g.nivel} - {g.dia} ({g.hora}) | Curso: {g.curso}
+                                                </option>
                                             ))}
                                         </select>
-                                        <input type="text" placeholder="Curso" style={styles.modalInputSmall} value={newAsoc.curso} onChange={e => setNewAsoc({...newAsoc, curso: e.target.value})} />
                                         <button type="submit" style={styles.btnSave}>Añadir</button>
                                     </form>
                                 </div>
@@ -317,11 +304,9 @@ const AlumnosSeccion = () => {
                         {filters.page - 1}
                     </button>
                 )}
-
                 <button style={{...styles.paginationButton, backgroundColor: '#eee'}} disabled>
                     {filters.page}
                 </button>
-
                 {nextPageExists && (
                     <button
                         disabled={loading}
@@ -337,87 +322,21 @@ const AlumnosSeccion = () => {
 };
 
 const styles = {
-    card: {
-        backgroundColor: 'white',
-        padding: '20px',
-        borderRadius: '12px',
-        boxShadow: '0 0 10px rgba(0,0,0,0.1)',
-    },
-    filtersRow: {
-        display: "flex",
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'start',
-        gap: '1.2rem',
-        width: '100%',
-        marginBottom: '20px',
-        flexWrap: 'wrap'
-    },
-    filtersBox: {
-        padding: "0.8rem",
-        border: "1px solid #ccc",
-        borderRadius: "8px",
-        cursor: 'pointer',
-        backgroundColor: 'white'
-    },
-    nameFilter: {
-        padding: '0.8rem',
-        width: '18rem',
-        border: "1px solid #ccc",
-        borderRadius: "8px"
-    },
-    checkboxLabel: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-        fontSize: '0.9rem',
-        cursor: 'pointer',
-        userSelect: 'none'
-    },
-    alumnosList: {
-        display: 'flex',
-        flexDirection: 'column',
-        width: '100%',
-        padding: '20px 0',
-        gap: '12px',
-        minHeight: '200px',
-    },
-    loaderContainer: {
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        width: '100%',
-        height: '100px',
-    },
-    alumnoEntry: {
-        display: 'flex',
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '15px',
-        border: '1px solid #eee',
-        borderRadius: '8px',
-        backgroundColor: '#f9f9f9',
-    },
-    alumnoInfo: {
-        flex: 1,
-    },
-    actionButtons: {
-        display: 'flex',
-        gap: '8px',
-    },
+    card: { backgroundColor: 'white', padding: '20px', borderRadius: '12px', boxShadow: '0 0 10px rgba(0,0,0,0.1)' },
+    filtersRow: { display: "flex", flexDirection: 'row', alignItems: 'center', justifyContent: 'start', gap: '1.2rem', width: '100%', marginBottom: '20px', flexWrap: 'wrap' },
+    filtersBox: { padding: "0.8rem", border: "1px solid #ccc", borderRadius: "8px", cursor: 'pointer', backgroundColor: 'white' },
+    nameFilter: { padding: '0.8rem', width: '18rem', border: "1px solid #ccc", borderRadius: "8px" },
+    checkboxLabel: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', cursor: 'pointer', userSelect: 'none' },
+    alumnosList: { display: 'flex', flexDirection: 'column', width: '100%', padding: '20px 0', gap: '12px', minHeight: '200px' },
+    loaderContainer: { display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', height: '100px' },
+    alumnoEntry: { display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: '15px', border: '1px solid #eee', borderRadius: '8px', backgroundColor: '#f9f9f9' },
+    alumnoInfo: { flex: 1 },
+    actionButtons: { display: 'flex', gap: '8px' },
     btnDetalles: { padding: '8px 12px', backgroundColor: '#2196F3', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
     btnAsociar: { padding: '8px 12px', backgroundColor: '#4CAF50', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
     btnModificar: { padding: '8px 12px', backgroundColor: '#FF9800', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
-    
-    // ESTILOS MODAL
-    modalOverlay: {
-        position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
-        backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000
-    },
-    modalContent: {
-        backgroundColor: 'white', padding: '25px', borderRadius: '12px', width: '500px', maxWidth: '90%', maxHeight: '90vh', overflowY: 'auto'
-    },
+    modalOverlay: { position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 },
+    modalContent: { backgroundColor: 'white', padding: '25px', borderRadius: '12px', width: '500px', maxWidth: '90%', maxHeight: '90vh', overflowY: 'auto' },
     modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee', marginBottom: '15px' },
     closeBtn: { background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer' },
     modalBody: { padding: '10px 0' },
@@ -430,24 +349,8 @@ const styles = {
     btnDelete: { padding: '4px 8px', backgroundColor: '#f44336', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem' },
     associationFormModal: { display: 'flex', flexDirection: 'column', gap: '10px' },
     modalSelect: { padding: '10px', borderRadius: '4px', border: '1px solid #ccc' },
-    modalInputSmall: { padding: '10px', borderRadius: '4px', border: '1px solid #ccc' },
-    
-    paginationButtonList: {
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        gap: '10px',
-        marginTop: '20px',
-        padding: '10px',
-    },
-    paginationButton: {
-        padding: '8px 16px',
-        border: '1px solid #ccc',
-        fontSize: '1rem',
-        borderRadius: '6px',
-        cursor: 'pointer',
-        backgroundColor: 'white',
-    }
+    paginationButtonList: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', marginTop: '20px', padding: '10px' },
+    paginationButton: { padding: '8px 16px', border: '1px solid #ccc', fontSize: '1rem', borderRadius: '6px', cursor: 'pointer', backgroundColor: 'white' }
 };
 
 export default AlumnosSeccion;
