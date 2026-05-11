@@ -108,9 +108,10 @@ const AdminPanel = () => {
 const styles = {
   adminContainer: {
     display: 'flex',
-    minHeight: '100vh',
+    height: '100vh',
     fontFamily: 'Arial, sans-serif',
     backgroundColor: '#f2f2f2',
+    overflow: 'hidden',
   },
   sidebar: {
     width: '250px',
@@ -119,6 +120,10 @@ const styles = {
     padding: '20px',
     display: 'flex',
     flexDirection: 'column',
+    height: '100vh',
+    position: 'sticky',
+    top: 0,
+    boxSizing: 'border-box',
   },
   sidebarTitle: {
     fontSize: '1.2rem',
@@ -136,6 +141,8 @@ const styles = {
     borderRadius: '6px',
     cursor: 'pointer',
     transition: '0.3s',
+    display: 'flex',
+    alignItems: 'center',
   },
   sidebarButtonActive: {
     backgroundColor: "rgba(255, 255, 255, 0.25)",
@@ -145,6 +152,7 @@ const styles = {
   content: {
     flexGrow: 1,
     padding: '40px',
+    overflowY: 'auto',
   },
   mainTitle: {
     marginTop: 0,

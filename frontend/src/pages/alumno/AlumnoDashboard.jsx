@@ -116,9 +116,10 @@ const AlumnoDashboard = () => {
 const styles = {
   container: {
     display: "flex",
-    minHeight: "100vh",
+    height: "100vh",
     fontFamily: "Arial, sans-serif",
     backgroundColor: "#f2f2f2",
+    overflow: "hidden",
   },
   sidebar: {
     width: "250px",
@@ -127,6 +128,10 @@ const styles = {
     padding: "20px",
     display: "flex",
     flexDirection: "column",
+    height: "100vh",
+    position: "sticky",
+    top: 0,
+    boxSizing: "border-box",
   },
   sidebarTitle: {
     fontSize: "1.2rem",
@@ -155,6 +160,7 @@ const styles = {
   content: {
     flexGrow: 1,
     padding: "40px",
+    overflowY: "auto",
   },
   logoutBtn: {
     background: "#e74c3c",
