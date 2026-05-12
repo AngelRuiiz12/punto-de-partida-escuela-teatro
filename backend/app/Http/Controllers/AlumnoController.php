@@ -55,9 +55,32 @@ class AlumnoController extends Controller
      * Listar todos los alumnos (acceso de administrador).
      * @return AlumnoCollection Contiene una lista paginada de alumnos.
      */
-    public function index(): AlumnoCollection
+    public function index(\Illuminate\Http\Request $request): AlumnoCollection
     {
-        $alumnos = Alumno::paginate(10);
+        $query = Alumno::with('asociacionesConGrupos.grupo');
+
+        // Filtro de búsqueda (Nombre, Apellidos o Email - Insensible a mayúsculas y tildes)
+        $query->when($request->search, function ($q, $search) {
+            $q->where(function ($sub) use ($search) {
+                $sub->whereRaw('unaccent(nombre) ilike unaccent(?)', ["%{$search}%"])
+                    ->orWhereRaw('unaccent(apellidos) ilike unaccent(?)', ["%{$search}%"])
+                    ->orWhereRaw('unaccent(email) ilike unaccent(?)', ["%{$search}%"]);
+            });
+        });
+
+        // Filtro por Grupo específico
+        $query->when($request->id_grupo, function ($q, $idGrupo) {
+            $q->whereHas('asociacionesConGrupos', function ($sub) use ($idGrupo) {
+                $sub->where('id_grupo', $idGrupo);
+            });
+        });
+
+        // Filtro especial: Alumnos sin grupo asignado
+        $query->when($request->sin_grupo == 'true', function ($q) {
+            $q->doesntHave('asociacionesConGrupos');
+        });
+
+        $alumnos = $query->paginate(10);
 
         return new AlumnoCollection($alumnos);
 
@@ -102,8 +125,33 @@ class AlumnoController extends Controller
 
     }
 
-    public function cambiarPasswordAlumnoActual(Request $req): JsonResponse {
+    /**
+     * Actualizar los datos de cualquier alumno (acceso de administrador).
+     */
+    public function update(UpdateAlumnoRequest $req, $id): JsonResource
+    {
+        $alumno = Alumno::findOrFail($id);
+        $alumno->update($req->all());
 
+        return new AlumnoResource($alumno);
+    }
+
+    /**
+     * Eliminar una asociación específica entre alumno y grupo.
+     */
+    public function eliminarAsociacion($id): JsonResponse
+    {
+        $asoc = RelacionAlumnoGrupo::findOrFail($id);
+        $asoc->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Asociación eliminada correctamente'
+        ]);
+    }
+
+    public function cambiarPasswordAlumnoActual(Request $req): JsonResponse
+    {
         $validated = $req->validate([
             'password_actual' => 'required|string',
             'password_nueva' => 'required|string|min:6|confirmed',
@@ -125,11 +173,10 @@ class AlumnoController extends Controller
             'status' => 'success',
             'message' => 'Contraseña actualizada correctamente.'
         ]);
-
     }
 
-    public function actualizarDatosPagoAlumnoActual(Request $req): JsonResource {
-
+    public function actualizarDatosPagoAlumnoActual(Request $req): JsonResource
+    {
         $validated = $req->validate([
             'titular_cuenta' => 'required|string|max:255',
             'iban' => 'required|string|max:34',
@@ -152,7 +199,6 @@ class AlumnoController extends Controller
         $alumno->update($validated);
 
         return new AlumnoResource($alumno);
-
     }
 
 }

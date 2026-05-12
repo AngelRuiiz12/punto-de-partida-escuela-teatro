@@ -1,15 +1,22 @@
-import { useEffect, useState } from "react";
-import {NavLink, Outlet, useNavigate} from "react-router-dom";
+import { useState } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { 
+  Home, 
+  Users, 
+  BookOpen, 
+  CreditCard, 
+  Calendar, 
+  FileText, 
+  LogOut 
+} from "lucide-react";
 
 const AdminPanel = () => {
 
-  const [adminData, setAdminData] = useState(null);
-  const navigate = useNavigate();
-
-  useEffect(() => {
+  const [adminData] = useState(() => {
     const savedUser = localStorage.getItem("user_data");
-    if (savedUser) setAdminData(JSON.parse(savedUser));
-  }, []);
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
+  const navigate = useNavigate();
 
   const handleLogout = () => {
     localStorage.clear();
@@ -21,12 +28,69 @@ const AdminPanel = () => {
 
         <div style={styles.sidebar}>
           <h1 style={styles.sidebarTitle}>{ adminData?.nombre_usuario || 'Admin sin nombre' }</h1>
-          <NavLink style={styles.sidebarButton} className={'adminNavLink'} to={''}>🏠 Inicio</NavLink>
-          <NavLink style={styles.sidebarButton} className={'adminNavLink'} to={'alumnos'}>👥 Alumnos</NavLink>
-          <NavLink style={styles.sidebarButton} className={'adminNavLink'} to={'pagos'}>💳 Pagos</NavLink>
-          <NavLink style={styles.sidebarButton} className={'adminNavLink'} to={'facturacion'}>📄 Facturación</NavLink>
+          <NavLink
+            style={({ isActive }) => ({
+              ...styles.sidebarButton,
+              ...(isActive && styles.sidebarButtonActive),
+            })}
+            className={'adminNavLink'}
+            to={''}
+            end
+          >
+            <Home size={18} style={styles.navIcon} /> Inicio
+          </NavLink>
+          <NavLink
+            style={({ isActive }) => ({
+              ...styles.sidebarButton,
+              ...(isActive && styles.sidebarButtonActive),
+            })}
+            className={'adminNavLink'}
+            to={'alumnos'}
+          >
+            <Users size={18} style={styles.navIcon} /> Alumnos
+          </NavLink>
+          <NavLink
+            style={({ isActive }) => ({
+              ...styles.sidebarButton,
+              ...(isActive && styles.sidebarButtonActive),
+            })}
+            className={'adminNavLink'}
+            to={'grupos'}
+          >
+            <BookOpen size={18} style={styles.navIcon} /> Grupos
+          </NavLink>
+          <NavLink
+            style={({ isActive }) => ({
+              ...styles.sidebarButton,
+              ...(isActive && styles.sidebarButtonActive),
+            })}
+            className={'adminNavLink'}
+            to={'pagos'}
+          >
+            <CreditCard size={18} style={styles.navIcon} /> Pagos
+          </NavLink>
+          <NavLink
+              style={({ isActive }) => ({
+                ...styles.sidebarButton,
+                ...(isActive && styles.sidebarButtonActive),
+              })}
+              className={'adminNavLink'}
+              to={'periodos-pago'}
+          >
+            <Calendar size={18} style={styles.navIcon} /> Periodos pago
+          </NavLink>
+          <NavLink
+            style={({ isActive }) => ({
+              ...styles.sidebarButton,
+              ...(isActive && styles.sidebarButtonActive),
+            })}
+            className={'adminNavLink'}
+            to={'facturacion'}
+          >
+            <FileText size={18} style={styles.navIcon} /> Facturación
+          </NavLink>
           <button onClick={handleLogout} style={styles.logoutBtn}>
-            Cerrar Sesión
+            <LogOut size={18} style={styles.navIcon} /> Cerrar Sesión
           </button>
         </div>
 
@@ -44,9 +108,10 @@ const AdminPanel = () => {
 const styles = {
   adminContainer: {
     display: 'flex',
-    minHeight: '100vh',
+    height: '100vh',
     fontFamily: 'Arial, sans-serif',
     backgroundColor: '#f2f2f2',
+    overflow: 'hidden',
   },
   sidebar: {
     width: '250px',
@@ -55,6 +120,10 @@ const styles = {
     padding: '20px',
     display: 'flex',
     flexDirection: 'column',
+    height: '100vh',
+    position: 'sticky',
+    top: 0,
+    boxSizing: 'border-box',
   },
   sidebarTitle: {
     fontSize: '1.2rem',
@@ -72,10 +141,18 @@ const styles = {
     borderRadius: '6px',
     cursor: 'pointer',
     transition: '0.3s',
+    display: 'flex',
+    alignItems: 'center',
+  },
+  sidebarButtonActive: {
+    backgroundColor: "rgba(255, 255, 255, 0.25)",
+    fontWeight: "700",
+    boxShadow: "inset 0 2px 4px rgba(0, 0, 0, 0.1)",
   },
   content: {
     flexGrow: 1,
     padding: '40px',
+    overflowY: 'auto',
   },
   mainTitle: {
     marginTop: 0,
@@ -116,6 +193,13 @@ const styles = {
     cursor: "pointer",
     fontWeight: "bold",
     marginTop: 'auto',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  navIcon: {
+    marginRight: '10px',
+    verticalAlign: 'middle',
   }
 };
 

@@ -24,7 +24,15 @@ class AlumnoResource extends JsonResource
             'iban' => $this->iban,
             'entidad_bancaria' => $this->entidad_bancaria,
             'certificado_bancario' => $this->certificado_bancario,
-            'matriculaciones' => $this->asociacionesConGrupos
+            'matriculaciones' => $this->asociacionesConGrupos->map(function ($asoc) {
+                $g = $asoc->grupo;
+                return [
+                    'id_alumno_grupo' => $asoc->id_alumno_grupo,
+                    'id_grupo' => $asoc->id_grupo,
+                    'nombre_grupo' => $g ? "{$g->nivel} - {$g->dia} ({$g->hora})" : 'Grupo Desconocido',
+                    'curso' => $asoc->curso,
+                ];
+            })
         ];
     }
 }

@@ -21,7 +21,7 @@ Route::get('/health', function () {
 // Rutas accesibles a cualquier usuario autenticado, sea alumno o admin.
 Route::middleware(['auth:sanctum'])->group(function () {
 
-    Route::get('/', [PeriodoPagoController::class, 'index']); // Listar los periodos de pago existentes con paginación.
+    Route::get('/periodos-pago', [PeriodoPagoController::class, 'index']); // Listar los periodos de pago existentes con paginación.
 
     Route::get('/grupos', [GrupoController::class, 'index']);
 });
@@ -68,7 +68,12 @@ Route::middleware(['auth:sanctum', 'ability:admin'])->group(function () {
     });
 
     Route::get('/alumnos', [AlumnoController::class, 'index']); // Listar todos los alumnos con paginación.
+    Route::put('/alumnos/{id}', [AlumnoController::class, 'update']); // Actualizar un alumno
     Route::post('/alumnos/grupos/asociar', [AlumnoController::class, 'asociarAlumnoConGrupo']);
+    Route::delete('/alumnos/grupos/asociar/{id}', [AlumnoController::class, 'eliminarAsociacion']); // Eliminar asociación
+
+    Route::post('/grupos', [GrupoController::class, 'store']); // Crear grupo
+    Route::delete('/grupos/{id}', [GrupoController::class, 'destroy']); // Eliminar grupo
 
     // Rutas para gestión de pagos
     Route::get('/pagos', [PagoController::class, 'listarTodosLosPagos']); // Listar todos los pagos realizados por alumnos.

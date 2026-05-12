@@ -295,8 +295,8 @@ const PerfilSeccion = () => {
             <Link to="/alumno/dashboard/nuevo" style={styles.primaryAction}>
               Registrar pago
             </Link>
-            <Link to="/alumno/dashboard/pendientes" style={styles.secondaryAction}>
-              Ver pendientes
+            <Link to="/alumno/dashboard/realizados" style={styles.secondaryAction}>
+              Ver pagos
             </Link>
           </div>
         </div>
