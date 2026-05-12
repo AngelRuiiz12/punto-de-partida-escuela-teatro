@@ -20,6 +20,10 @@ class AlumnoResource extends JsonResource
             'apellidos' => $this->apellidos,
             'email' => $this->email,
             'telefono' => $this->telefono,
+            'titular_cuenta' => $this->titular_cuenta,
+            'iban' => $this->iban,
+            'entidad_bancaria' => $this->entidad_bancaria,
+            'certificado_bancario' => $this->certificado_bancario,
             'matriculaciones' => $this->asociacionesConGrupos
         ];
     }

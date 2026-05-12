@@ -11,9 +11,11 @@ use App\Models\Alumno;
 use App\Models\Grupo;
 use App\Models\RelacionAlumnoGrupo;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class AlumnoController extends Controller
 {
@@ -95,6 +97,59 @@ class AlumnoController extends Controller
         $alumno = Alumno::findOrFail(Auth::id());
 
         $alumno->update($req->all());
+
+        return new AlumnoResource($alumno);
+
+    }
+
+    public function cambiarPasswordAlumnoActual(Request $req): JsonResponse {
+
+        $validated = $req->validate([
+            'password_actual' => 'required|string',
+            'password_nueva' => 'required|string|min:6|confirmed',
+        ]);
+
+        $alumno = Alumno::findOrFail(Auth::id());
+
+        if (!Hash::check($validated['password_actual'], $alumno->password)) {
+            return response()->json([
+                'message' => 'La contraseña actual no es correcta.'
+            ], 422);
+        }
+
+        $alumno->update([
+            'password' => $validated['password_nueva']
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Contraseña actualizada correctamente.'
+        ]);
+
+    }
+
+    public function actualizarDatosPagoAlumnoActual(Request $req): JsonResource {
+
+        $validated = $req->validate([
+            'titular_cuenta' => 'required|string|max:255',
+            'iban' => 'required|string|max:34',
+            'entidad_bancaria' => 'nullable|string|max:255',
+            'certificado_bancario' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:4096',
+        ]);
+
+        $alumno = Alumno::findOrFail(Auth::id());
+
+        if ($req->hasFile('certificado_bancario')) {
+            if ($alumno->certificado_bancario) {
+                Storage::disk('public')->delete($alumno->certificado_bancario);
+            }
+
+            $validated['certificado_bancario'] = $req
+                ->file('certificado_bancario')
+                ->store('certificados-bancarios', 'public');
+        }
+
+        $alumno->update($validated);
 
         return new AlumnoResource($alumno);
 
