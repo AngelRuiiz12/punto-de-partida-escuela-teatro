@@ -28,7 +28,7 @@ class GrupoController extends Controller
             $q->where('curso', $curso);
         });
 
-        $grupos = $query->get();
+        $grupos = $query->paginate($request->input('per_page', 10));
 
         return GrupoResource::collection($grupos);
 

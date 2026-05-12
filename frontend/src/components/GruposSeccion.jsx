@@ -5,6 +5,11 @@ import { Eye, Edit2, Trash2 } from "lucide-react";
 const GruposSeccion = () => {
     const [grupos, setGrupos] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [pagination, setPagination] = useState({
+        current_page: 1,
+        last_page: 1,
+        total: 0
+    });
     const [selectedGrupo, setSelectedGrupo] = useState(null);
     const [alumnosDelGrupo, setAlumnosDelGrupo] = useState([]);
     const [loadingAlumnos, setLoadingAlumnos] = useState(false);
@@ -39,24 +44,32 @@ const GruposSeccion = () => {
 
     const [hoveredBtn, setHoveredBtn] = useState(null);
 
-    const getCleanParams = () => {
-        const params = { ...filters };
+    const getCleanParams = (page = pagination.current_page) => {
+        const params = { ...filters, page, per_page: 6 };
         if (!params.profesor) delete params.profesor;
         if (!params.nivel) delete params.nivel;
-        if (!params.curso) delete params.curso; // Added curso cleaning
+        if (!params.curso) delete params.curso;
         return params;
     };
 
-    const getGrupos = async () => {
+    const getGrupos = async (page = 1) => {
         setLoading(true);
         try {
-            const response = await api.get('/api/grupos', { params: getCleanParams() });
-            const data = response.data.data || response.data;
-            setGrupos(data);
+            const response = await api.get('/api/grupos', { params: getCleanParams(page) });
+            
+            // Laravel returns { data: [], meta: { current_page, last_page, total } }
+            const { data, meta } = response.data;
+            
+            setGrupos(data || []);
+            setPagination({
+                current_page: meta?.current_page || 1,
+                last_page: meta?.last_page || 1,
+                total: meta?.total || 0
+            });
 
             if (selectedGrupo) {
                 const updated = data.find(g => g.id_grupo === selectedGrupo.id_grupo);
-                setSelectedGrupo(updated);
+                if (updated) setSelectedGrupo(updated);
             }
         } catch (e) {
             console.error("Error fetching grupos:", e);
@@ -68,6 +81,7 @@ const GruposSeccion = () => {
     const handleFilterChange = (e) => {
         const { name, value } = e.target;
         setFilters(prev => ({ ...prev, [name]: value }));
+        setPagination(prev => ({ ...prev, current_page: 1 }));
     };
 
     const getAlumnosDelGrupo = async (idGrupo) => {
@@ -83,8 +97,14 @@ const GruposSeccion = () => {
     };
 
     useEffect(() => {
-        getGrupos();
-    }, [filters]);
+        getGrupos(pagination.current_page);
+    }, [filters, pagination.current_page]);
+
+    const handlePageChange = (newPage) => {
+        if (newPage >= 1 && newPage <= pagination.last_page) {
+            setPagination(prev => ({ ...prev, current_page: newPage }));
+        }
+    };
 
     useEffect(() => {
         if (selectedGrupo) {
@@ -222,45 +242,79 @@ const GruposSeccion = () => {
                 <div style={styles.loaderContainer}>Cargando grupos...</div>
             ) : (
                 <div style={styles.mainLayout}>
-                    <div style={styles.grid}>
-                        {grupos.map(grupo => (
-                            <div
-                                key={grupo.id_grupo}
-                                style={{
-                                    ...styles.grupoCard,
-                                    border: selectedGrupo?.id_grupo === grupo.id_grupo ? '2px solid #4CAF50' : '1px solid #eee'
-                                }}
-                                onClick={() => setSelectedGrupo(grupo)}
-                            >
-                                <div style={styles.cardHeader}>
-                                    <div>
-                                        <h3 style={{margin: 0}}>{grupo.nivel}</h3>
-                                        <span style={styles.cursoBadgeList}>Curso: {grupo.curso}</span>
+                    <div style={styles.leftColumn}>
+                        <div style={styles.grid}>
+                            {grupos.map(grupo => (
+                                <div
+                                    key={grupo.id_grupo}
+                                    style={{
+                                        ...styles.grupoCard,
+                                        border: selectedGrupo?.id_grupo === grupo.id_grupo ? '2px solid #4CAF50' : '1px solid #eee'
+                                    }}
+                                    onClick={() => setSelectedGrupo(grupo)}
+                                >
+                                    <div style={styles.cardHeader}>
+                                        <div>
+                                            <h3 style={{margin: 0}}>{grupo.nivel}</h3>
+                                            <span style={styles.cursoBadgeList}>Curso: {grupo.curso}</span>
+                                        </div>
+                                    </div>
+                                    <p style={{marginTop: '10px'}}><strong>{grupo.dia} ({grupo.hora})</strong></p>
+                                    <p style={styles.cardInfo}>Prof: {grupo.profesor}</p>
+                                    <p style={styles.cardInfo}>Sala: {grupo.sala}</p>
+                                    <div style={styles.badgeContainer}>
+                                        <span style={styles.badge}>{grupo.num_alumnos} / {grupo.num_max_alumnos} Alumnos</span>
+                                    </div>
+
+                                    <div style={styles.cardActionsFooter}>
+                                        <button
+                                            style={styles.actionBtnIcon}
+                                            onClick={(e) => { e.stopPropagation(); setSelectedGrupo(grupo); }}
+                                        ><Eye size={18} /></button>
+                                        <button
+                                            style={styles.actionBtnIcon}
+                                            onClick={(e) => handleOpenEditModal(grupo, e)}
+                                        ><Edit2 size={18} /></button>
+                                        <button
+                                            style={styles.actionBtnIconDelete}
+                                            onClick={(e) => handleDeleteGrupo(grupo.id_grupo, e)}
+                                        ><Trash2 size={18} /></button>
                                     </div>
                                 </div>
-                                <p style={{marginTop: '10px'}}><strong>{grupo.dia} ({grupo.hora})</strong></p>
-                                <p style={styles.cardInfo}>Prof: {grupo.profesor}</p>
-                                <p style={styles.cardInfo}>Sala: {grupo.sala}</p>
-                                <div style={styles.badgeContainer}>
-                                    <span style={styles.badge}>{grupo.num_alumnos} / {grupo.num_max_alumnos} Alumnos</span>
+                            ))}
+                        </div>
+
+                        {pagination.last_page > 1 && (
+                            <div style={styles.pagination}>
+                                <button 
+                                    style={pagination.current_page === 1 ? styles.pageBtnDisabled : styles.pageBtn} 
+                                    onClick={() => handlePageChange(pagination.current_page - 1)}
+                                    disabled={pagination.current_page === 1}
+                                >
+                                    Anterior
+                                </button>
+                                
+                                <div style={styles.pageNumbers}>
+                                    {[...Array(pagination.last_page).keys()].map(n => (
+                                        <button 
+                                            key={n + 1}
+                                            style={pagination.current_page === n + 1 ? styles.pageNumberActive : styles.pageNumber}
+                                            onClick={() => handlePageChange(n + 1)}
+                                        >
+                                            {n + 1}
+                                        </button>
+                                    ))}
                                 </div>
 
-                                <div style={styles.cardActionsFooter}>
-                                    <button
-                                        style={styles.actionBtnIcon}
-                                        onClick={(e) => { e.stopPropagation(); setSelectedGrupo(grupo); }}
-                                    ><Eye size={18} /></button>
-                                    <button
-                                        style={styles.actionBtnIcon}
-                                        onClick={(e) => handleOpenEditModal(grupo, e)}
-                                    ><Edit2 size={18} /></button>
-                                    <button
-                                        style={styles.actionBtnIconDelete}
-                                        onClick={(e) => handleDeleteGrupo(grupo.id_grupo, e)}
-                                    ><Trash2 size={18} /></button>
-                                </div>
+                                <button 
+                                    style={pagination.current_page === pagination.last_page ? styles.pageBtnDisabled : styles.pageBtn} 
+                                    onClick={() => handlePageChange(pagination.current_page + 1)}
+                                    disabled={pagination.current_page === pagination.last_page}
+                                >
+                                    Siguiente
+                                </button>
                             </div>
-                        ))}
+                        )}
                     </div>
 
                     <div style={styles.detailsPanel}>
@@ -367,7 +421,8 @@ const GruposSeccion = () => {
 const styles = {
     container: { padding: '10px', fontFamily: 'sans-serif' },
     mainLayout: { display: 'flex', gap: '20px', marginTop: '20px' },
-    grid: { flex: 1, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '15px' },
+    leftColumn: { flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' },
+    grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '15px' },
     detailsPanel: { flex: 1 },
     grupoCard: { backgroundColor: 'white', padding: '15px', borderRadius: '10px', cursor: 'pointer', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' },
     cursoBadgeList: { fontSize: '0.75rem', color: '#666', background: '#f0f0f0', padding: '2px 6px', borderRadius: '4px' },
@@ -381,15 +436,15 @@ const styles = {
     alumnoRow: { display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid #eee' },
     btnDeleteSmall: { padding: '4px 8px', background: '#ff5252', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.7rem' },
     header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
-    btnCreate: { padding: '10px 15px', background: '#4CAF50', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' },
-    btnAsociar: { padding: '8px 12px', background: '#2196F3', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' },
+    btnCreate: { padding: '10px 15px', background: '#aa2c2c', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' },
+    btnAsociar: { padding: '8px 12px', background: '#aa2c2c', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' },
     btnCancel: { padding: '8px 12px', background: '#666', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' },
     cardHeader: { display: 'flex', justifyContent: 'space-between' },
     searchContainer: { background: '#f1f1f1', padding: '10px', borderRadius: '8px', marginBottom: '15px' },
     searchInput: { width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' },
     searchResults: { background: '#fff', marginTop: '5px', borderRadius: '4px', maxHeight: '150px', overflowY: 'auto' },
     searchResultItem: { display: 'flex', justifyContent: 'space-between', padding: '8px', borderBottom: '1px solid #eee', fontSize: '0.9rem' },
-    btnAddSmall: { background: '#4CAF50', color: '#fff', border: 'none', padding: '3px 7px', borderRadius: '3px', cursor: 'pointer' },
+    btnAddSmall: { background: '#aa2c2c', color: '#fff', border: 'none', padding: '3px 7px', borderRadius: '3px', cursor: 'pointer' },
     modalOverlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 },
     modalContent: { background: '#fff', padding: '20px', borderRadius: '10px', width: '500px', maxWidth: '90%' },
     modalHeader: { display: 'flex', justifyContent: 'space-between', marginBottom: '15px' },
@@ -398,13 +453,20 @@ const styles = {
     formGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' },
     formGroup: { display: 'flex', flexDirection: 'column' },
     modalInput: { padding: '8px', borderRadius: '4px', border: '1px solid #ccc' },
-    btnSave: { padding: '10px', background: '#4CAF50', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer' },
+    btnSave: { padding: '10px', background: '#aa2c2c', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer' },
     filtersRow: { display: 'flex', gap: '10px', margin: '15px 0' },
     filterInput: { padding: '8px', borderRadius: '6px', border: '1px solid #ddd' },
     btnReset: { background: '#eee', border: 'none', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer' },
     actionBtnIcon: { background: 'none', border: 'none', cursor: 'pointer', padding: '5px' },
     actionBtnIconDelete: { background: 'none', border: 'none', cursor: 'pointer', padding: '5px', color: '#ff5252' },
-    cardActionsFooter: { display: 'flex', justifyContent: 'flex-end', marginTop: '10px', borderTop: '1px solid #eee', paddingTop: '5px' }
+    cardActionsFooter: { display: 'flex', justifyContent: 'flex-end', marginTop: '10px', borderTop: '1px solid #eee', paddingTop: '5px' },
+    pagination: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '10px' },
+    pageBtn: { padding: '8px 12px', background: '#aa2c2c', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' },
+    pageBtnDisabled: { padding: '8px 12px', background: '#ccc', color: '#666', border: 'none', borderRadius: '6px', cursor: 'not-allowed' },
+    pageNumbers: { display: 'flex', gap: '5px' },
+    pageNumber: { padding: '6px 12px', background: '#f0f0f0', border: 'none', borderRadius: '6px', cursor: 'pointer' },
+    pageNumberActive: { padding: '6px 12px', background: '#aa2c2c', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold' },
+    loaderContainer: { textAlign: 'center', padding: '50px', fontSize: '1.2rem', color: '#666' }
 };
 
 export default GruposSeccion;
