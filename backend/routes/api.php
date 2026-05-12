@@ -73,6 +73,7 @@ Route::middleware(['auth:sanctum', 'ability:admin'])->group(function () {
     Route::post('/grupos', [GrupoController::class, 'store']); // Crear grupo
     Route::put('/grupos/{id}', [GrupoController::class, 'update']);
     Route::delete('/grupos/{id}', [GrupoController::class, 'destroy']); // Eliminar grupo
+    Route::post('/grupos/nuevo-curso', [GrupoController::class, 'crearNuevoCursoAcademico']);
 
     // Rutas para gestión de pagos
     Route::get('/pagos', [PagoController::class, 'listarTodosLosPagos']); // Listar todos los pagos realizados por alumnos.

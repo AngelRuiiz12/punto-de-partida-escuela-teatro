@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CrearNuevoCursoAcademicoRequest;
 use App\Http\Resources\GrupoResource;
 use App\Models\Grupo;
 use App\Http\Requests\CreateGrupoRequest;
@@ -59,6 +60,35 @@ class GrupoController extends Controller
 
         return new GrupoResource($grupo->load('asociacionesConAlumnos.alumno'));
 
+    }
+
+    public function crearNuevoCursoAcademico(CrearNuevoCursoAcademicoRequest $req)
+    {
+        $grupos = Grupo::whereIn('id_grupo', $req->ids_grupos)->get();
+
+        // Copiar cada grupo existente seleccionado pero con el curso nuevo indicado.
+        $dataToInsert = $grupos->map(function ($grupo) use ($req) {
+            return [
+                'dia'             => $grupo->dia,
+                'hora'            => $grupo->hora,
+                'profesor'        => $grupo->profesor,
+                'nivel'           => $grupo->nivel,
+                'sala'            => $grupo->sala,
+                'num_max_alumnos' => $grupo->num_max_alumnos,
+                'curso'           => $req->curso,
+                'created_at'      => now(), // Insertar varios registros de una con ::insert no crea los timestamps automáticamente.
+                'updated_at'      => now(),
+            ];
+        })->toArray();
+
+        // Insertar todos de una con un solo request.
+        Grupo::insert($dataToInsert);
+
+        // Tenemos que volver a consultar los registros insertados, porque `Grupo::insert` no devuelve registros.
+        $nuevos_grupos = Grupo::where('curso', $req->curso)
+            ->get();
+
+        return GrupoResource::collection($nuevos_grupos);
     }
 
 }
