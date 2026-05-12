@@ -5,34 +5,39 @@ const AlumnosSeccion = () => {
     const [alumnos, setAlumnos] = useState([]);
     const [grupos, setGrupos] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [nextPageExists, setNextPageExists] = useState(false);
-    const [previousPageExists, setPreviousPageExists] = useState(false);
+    const [pagination, setPagination] = useState({
+        current_page: 1,
+        last_page: 1,
+        total: 0
+    });
 
     const [searchTerm, setSearchTerm] = useState("");
 
     const [filters, setFilters] = useState({
         search: "",
         id_grupo: "",
-        sin_grupo: false,
-        page: 1
+        sin_grupo: false
     });
 
-    const getCleanParams = useCallback(() => {
-        const params = { ...filters };
+    const getCleanParams = useCallback((page = pagination.current_page) => {
+        const params = { ...filters, page, per_page: 10 };
         if (!params.search) delete params.search;
         if (!params.id_grupo) delete params.id_grupo;
         if (!params.sin_grupo) delete params.sin_grupo;
         return params;
-    }, [filters]);
+    }, [filters, pagination.current_page]);
 
-    const getAlumnos = async () => {
+    const getAlumnos = async (page = 1) => {
         setLoading(true);
         try {
-            const response = await api.get('/api/alumnos', { params: getCleanParams() });
-            const { data, links } = response.data;
-            setAlumnos(data);
-            setNextPageExists(links.next !== null);
-            setPreviousPageExists(links.prev !== null);
+            const response = await api.get('/api/alumnos', { params: getCleanParams(page) });
+            const { data, meta } = response.data;
+            setAlumnos(data || []);
+            setPagination({
+                current_page: meta?.current_page || 1,
+                last_page: meta?.last_page || 1,
+                total: meta?.total || 0
+            });
         } catch (e) {
             console.error("Error fetching alumnos:", e);
         } finally {
@@ -61,16 +66,22 @@ const AlumnosSeccion = () => {
     }, []);
 
     useEffect(() => {
-        getAlumnos();
-    }, [filters]);
+        getAlumnos(pagination.current_page);
+    }, [filters, pagination.current_page]);
+
+    const handlePageChange = (newPage) => {
+        if (newPage >= 1 && newPage <= pagination.last_page) {
+            setPagination(prev => ({ ...prev, current_page: newPage }));
+        }
+    };
 
     const handleFilterChange = (e) => {
         const { name, value, type, checked } = e.target;
         setFilters(prev => ({
             ...prev,
-            [name]: type === 'checkbox' ? checked : value,
-            page: 1
+            [name]: type === 'checkbox' ? checked : value
         }));
+        setPagination(prev => ({ ...prev, current_page: 1 }));
     };
 
     const [modalMode, setModalMode] = useState(null);
@@ -294,29 +305,52 @@ const AlumnosSeccion = () => {
                 </div>
             )}
 
-            <div style={styles.paginationButtonList}>
-                {previousPageExists && (
-                    <button
-                        disabled={loading}
-                        style={loading ? {...styles.paginationButton, opacity: 0.5} : styles.paginationButton}
-                        onClick={() => setFilters(f => ({...f, page: f.page - 1}))}
+            {!loading && pagination.last_page > 1 && (
+                <div style={styles.pagination}>
+                    <button 
+                        style={pagination.current_page === 1 ? styles.pageBtnDisabled : styles.pageBtn} 
+                        onClick={() => handlePageChange(pagination.current_page - 1)}
+                        disabled={pagination.current_page === 1}
                     >
-                        {filters.page - 1}
+                        Anterior
                     </button>
-                )}
-                <button style={{...styles.paginationButton, backgroundColor: '#eee'}} disabled>
-                    {filters.page}
-                </button>
-                {nextPageExists && (
-                    <button
-                        disabled={loading}
-                        style={loading ? {...styles.paginationButton, opacity: 0.5} : styles.paginationButton}
-                        onClick={() => setFilters(f => ({...f, page: f.page + 1}))}
+                    
+                    <div style={styles.pageNumbers}>
+                        {(() => {
+                            const total = pagination.last_page;
+                            const current = pagination.current_page;
+                            const maxVisible = 5;
+                            let start = Math.max(1, current - Math.floor(maxVisible / 2));
+                            let end = Math.min(total, start + maxVisible - 1);
+
+                            if (end - start + 1 < maxVisible) {
+                                start = Math.max(1, end - maxVisible + 1);
+                            }
+
+                            return [...Array(end - start + 1).keys()].map(i => {
+                                const page = start + i;
+                                return (
+                                    <button 
+                                        key={page}
+                                        style={current === page ? styles.pageNumberActive : styles.pageNumber}
+                                        onClick={() => handlePageChange(page)}
+                                    >
+                                        {page}
+                                    </button>
+                                );
+                            });
+                        })()}
+                    </div>
+
+                    <button 
+                        style={pagination.current_page === pagination.last_page ? styles.pageBtnDisabled : styles.pageBtn} 
+                        onClick={() => handlePageChange(pagination.current_page + 1)}
+                        disabled={pagination.current_page === pagination.last_page}
                     >
-                        {filters.page + 1}
+                        Siguiente
                     </button>
-                )}
-            </div>
+                </div>
+            )}
         </div>
     );
 };
@@ -332,9 +366,9 @@ const styles = {
     alumnoEntry: { display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: '15px', border: '1px solid #eee', borderRadius: '8px', backgroundColor: '#f9f9f9' },
     alumnoInfo: { flex: 1 },
     actionButtons: { display: 'flex', gap: '8px' },
-    btnDetalles: { padding: '8px 12px', backgroundColor: '#2196F3', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
-    btnAsociar: { padding: '8px 12px', backgroundColor: '#4CAF50', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
-    btnModificar: { padding: '8px 12px', backgroundColor: '#FF9800', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
+    btnDetalles: { padding: '8px 12px', backgroundColor: '#aa2c2c', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
+    btnAsociar: { padding: '8px 12px', backgroundColor: '#aa2c2c', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
+    btnModificar: { padding: '8px 12px', backgroundColor: '#aa2c2c', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
     modalOverlay: { position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 },
     modalContent: { backgroundColor: 'white', padding: '25px', borderRadius: '12px', width: '500px', maxWidth: '90%', maxHeight: '90vh', overflowY: 'auto' },
     modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee', marginBottom: '15px' },
@@ -342,15 +376,19 @@ const styles = {
     modalBody: { padding: '10px 0' },
     modalForm: { display: 'flex', flexDirection: 'column', gap: '12px' },
     modalInput: { padding: '10px', borderRadius: '4px', border: '1px solid #ccc' },
-    btnSave: { padding: '10px', backgroundColor: '#4CAF50', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' },
+    btnSave: { padding: '10px', backgroundColor: '#aa2c2c', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' },
     detailsView: { lineHeight: '1.6' },
     asocList: { display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '15px' },
     asocItem: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px', backgroundColor: '#f0f0f0', borderRadius: '4px' },
     btnDelete: { padding: '4px 8px', backgroundColor: '#f44336', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem' },
     associationFormModal: { display: 'flex', flexDirection: 'column', gap: '10px' },
     modalSelect: { padding: '10px', borderRadius: '4px', border: '1px solid #ccc' },
-    paginationButtonList: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', marginTop: '20px', padding: '10px' },
-    paginationButton: { padding: '8px 16px', border: '1px solid #ccc', fontSize: '1rem', borderRadius: '6px', cursor: 'pointer', backgroundColor: 'white' }
+    pagination: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '10px' },
+    pageBtn: { padding: '8px 12px', background: '#aa2c2c', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' },
+    pageBtnDisabled: { padding: '8px 12px', background: '#ccc', color: '#666', border: 'none', borderRadius: '6px', cursor: 'not-allowed' },
+    pageNumbers: { display: 'flex', gap: '5px' },
+    pageNumber: { padding: '6px 12px', background: '#f0f0f0', border: 'none', borderRadius: '6px', cursor: 'pointer' },
+    pageNumberActive: { padding: '6px 12px', background: '#aa2c2c', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold' }
 };
 
 export default AlumnosSeccion;

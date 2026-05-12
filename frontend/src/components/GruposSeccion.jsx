@@ -295,17 +295,31 @@ const GruposSeccion = () => {
                                 </button>
                                 
                                 <div style={styles.pageNumbers}>
-                                    {[...Array(pagination.last_page).keys()].map(n => (
-                                        <button 
-                                            key={n + 1}
-                                            style={pagination.current_page === n + 1 ? styles.pageNumberActive : styles.pageNumber}
-                                            onClick={() => handlePageChange(n + 1)}
-                                        >
-                                            {n + 1}
-                                        </button>
-                                    ))}
-                                </div>
+                                    {(() => {
+                                        const total = pagination.last_page;
+                                        const current = pagination.current_page;
+                                        const maxVisible = 5;
+                                        let start = Math.max(1, current - Math.floor(maxVisible / 2));
+                                        let end = Math.min(total, start + maxVisible - 1);
 
+                                        if (end - start + 1 < maxVisible) {
+                                            start = Math.max(1, end - maxVisible + 1);
+                                        }
+
+                                        return [...Array(end - start + 1).keys()].map(i => {
+                                            const page = start + i;
+                                            return (
+                                                <button 
+                                                    key={page}
+                                                    style={current === page ? styles.pageNumberActive : styles.pageNumber}
+                                                    onClick={() => handlePageChange(page)}
+                                                >
+                                                    {page}
+                                                </button>
+                                            );
+                                        });
+                                    })()}
+                                </div>
                                 <button 
                                     style={pagination.current_page === pagination.last_page ? styles.pageBtnDisabled : styles.pageBtn} 
                                     onClick={() => handlePageChange(pagination.current_page + 1)}
