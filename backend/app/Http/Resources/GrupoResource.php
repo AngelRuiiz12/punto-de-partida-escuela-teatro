@@ -23,14 +23,14 @@ class GrupoResource extends JsonResource
             'sala' => $this->sala,
             'num_max_alumnos' => $this->num_max_alumnos,
             'num_alumnos' => $this->asociaciones_con_alumnos_count ?? $this->asociacionesConAlumnos->count(),
+            'curso' => $this->curso,
             'alumnos' => $this->whenLoaded('asociacionesConAlumnos', function () {
                 return $this->asociacionesConAlumnos->map(function ($asoc) {
                     return [
                         'id_alumno_grupo' => $asoc->id_alumno_grupo,
                         'id_alumno' => $asoc->id_alumno,
                         'nombre' => $asoc->alumno->nombre . ' ' . $asoc->alumno->apellidos,
-                        'email' => $asoc->alumno->email,
-                        'curso' => $asoc->curso
+                        'email' => $asoc->alumno->email
                     ];
                 });
             })

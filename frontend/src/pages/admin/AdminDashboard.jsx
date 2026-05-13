@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { 
   Home, 
@@ -11,6 +11,10 @@ import {
 } from "lucide-react";
 
 const AdminPanel = () => {
+
+  useEffect(() => {
+    document.title = "Punto de Partida - Panel de Administrador";
+  }, []);
 
   const [adminData] = useState(() => {
     const savedUser = localStorage.getItem("user_data");
