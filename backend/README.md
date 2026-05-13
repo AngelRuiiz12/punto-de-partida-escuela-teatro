@@ -28,5 +28,5 @@
 
 
 
-cuentas de prueba ADMIN: email - admin@admin.com / contraseña: 123456
-cuentas de prueba ALUMNO: email - alumno@test.com / contraseña: 123456
+cuentas de prueba ADMIN: email - admin@admin.com / contraseña: 123456     admin@medac.es / password
+cuentas de prueba ALUMNO: email - alumno@test.com / contraseña: 123456    alumno@medac.es / password

@@ -8,8 +8,16 @@ const PagosSeccion = () => {
 
     // Estados de UI
     const [loading, setLoading] = useState(false);
-    const [nextPageExists, setNextPageExists] = useState(false);
-    const [prevPageExists, setPrevPageExists] = useState(false);
+    const [pagination, setPagination] = useState({
+        current_page: 1,
+        last_page: 1,
+        total: 0
+    });
+
+    // Estado para el Modal
+    const [selectedPago, setSelectedPago] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [pendingStatus, setPendingStatus] = useState("");
 
     // Estado local para el filtro de apellido.
     const [searchTerm, setSearchTerm] = useState("");
@@ -19,33 +27,53 @@ const PagosSeccion = () => {
         metodo_pago: "",
         id_periodo: "",
         id_grupo: "",
-        apellido: "",
-        page: 1
+        apellido: ""
     });
+
+    const statusOptions = ["VALIDADO", "RECHAZADO", "PENDIENTE"];
 
     const formatter = useMemo(() => new Intl.DateTimeFormat('es-ES', {
         dateStyle: 'medium'
     }), []);
 
     // Helper para limpiar parámetros antes de enviar a la API
-    const getCleanParams = useCallback(() => {
+    const getCleanParams = useCallback((page = pagination.current_page) => {
+        const params = { ...filters, page, per_page: 10 };
         return Object.fromEntries(
-            Object.entries(filters).filter(([_, value]) => value !== "" && value != null)
+            Object.entries(params).filter(([_, value]) => value !== "" && value != null)
         );
-    }, [filters]);
+    }, [filters, pagination.current_page]);
 
-    const getPagos = async () => {
+    const getPagos = async (page = 1) => {
         setLoading(true);
         try {
-            const res = await api.get('/api/pagos', { params: getCleanParams() });
-            const { data, links } = res.data;
-            setPagos(data);
-            setNextPageExists(links.next !== null);
-            setPrevPageExists(links.prev !== null);
+            const res = await api.get('/api/pagos', { params: getCleanParams(page) });
+            const { data, meta } = res.data;
+            setPagos(data || []);
+            setPagination({
+                current_page: meta?.current_page || 1,
+                last_page: meta?.last_page || 1,
+                total: meta?.total || 0
+            });
         } catch (err) {
             console.error("Error fetching pagos:", err);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleUpdateStatus = async () => {
+        try {
+            await api.post('/api/pagos/cambiar-estado', {
+                id_pago: selectedPago.id_pago,
+                estado: pendingStatus
+            });
+            alert("Estado actualizado a " + pendingStatus + " para pago #" + selectedPago.id_pago);
+            setIsModalOpen(false);
+            getPagos(); // Refrescar lista
+        } catch (err) {
+            console.error("Error updating status:", err);
+            alert("No se pudo actualizar el estado.");
         }
     };
 
@@ -62,33 +90,30 @@ const PagosSeccion = () => {
         }
     };
 
-    // Debounce Effect: Actualiza el filtro de apellido 500ms después de que el usuario deja de escribir
+    // Debounce Effect
     useEffect(() => {
         const delayDebounceFn = setTimeout(() => {
             setFilters(prev => ({
                 ...prev,
-                apellido: searchTerm,
-                page: 1 // Reiniciar a pág 1 al buscar
+                apellido: searchTerm
             }));
+            setPagination(prev => ({ ...prev, current_page: 1 }));
         }, 500);
 
         return () => clearTimeout(delayDebounceFn);
     }, [searchTerm]);
 
-    // Handler específico para el input de apellido
     const handleApellidoChange = (e) => {
         setSearchTerm(e.target.value);
     };
 
-    // Handler para el resto de filtros (selects y paginación)
     const handleFilterChange = (e) => {
         const { name, value } = e.target;
         setFilters(prev => ({
             ...prev,
-            [name]: value,
-            // Si el cambio NO es la página, volvemos a la 1
-            page: name === "page" ? value : 1
+            [name]: value
         }));
+        setPagination(prev => ({ ...prev, current_page: 1 }));
     };
 
     useEffect(() => {
@@ -96,8 +121,14 @@ const PagosSeccion = () => {
     }, []);
 
     useEffect(() => {
-        getPagos();
-    }, [filters]);
+        getPagos(pagination.current_page);
+    }, [filters, pagination.current_page]);
+
+    const handlePageChange = (newPage) => {
+        if (newPage >= 1 && newPage <= pagination.last_page) {
+            setPagination(prev => ({ ...prev, current_page: newPage }));
+        }
+    };
 
     return (
         <div style={styles.card}>
@@ -145,7 +176,7 @@ const PagosSeccion = () => {
                     <option value="">Grupo</option>
                     {grupos.map(grupo => (
                         <option key={grupo.id_grupo} value={grupo.id_grupo}>
-                            {`Grupo ${grupo.id_grupo} | ${grupo.dia} ${grupo.hora} - ${grupo.profesor}`}
+                            {`Grupo ${grupo.id_grupo} | ${grupo.dia} ${grupo.hora} - ${grupo.profesor} | Curso ${grupo.curso}`}
                         </option>
                     ))}
                 </select>
@@ -167,7 +198,7 @@ const PagosSeccion = () => {
                         const currentStatus = statusColors[pago.estado.toLowerCase()] || { bg: '#eee', text: '#333' };
 
                         return (
-                            <div key={pago.id_pago} style={styles.pagoCard}>
+                            <div key={pago.id_pago} style={styles.pagoCard} className="pago-card-hover">
                                 <div style={styles.pagoHeader}>
                                     <span>Alumno: {pago.alumno.nombre} {pago.alumno.apellidos} #{pago.id_alumno}</span>
                                     <span style={styles.pagoSubtext}>ID Pago: {pago.id_pago}</span>
@@ -187,12 +218,24 @@ const PagosSeccion = () => {
                                     {pago.importe}€
                                 </div>
 
-                                <div style={{
-                                    ...styles.badge,
-                                    backgroundColor: currentStatus.bg,
-                                    color: currentStatus.text
-                                }}>
-                                    {pago.estado}
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'center' }}>
+                                    <div style={{
+                                        ...styles.badge,
+                                        backgroundColor: currentStatus.bg,
+                                        color: currentStatus.text
+                                    }}>
+                                        {pago.estado}
+                                    </div>
+                                    <button
+                                        style={styles.updateButton}
+                                        onClick={() => {
+                                            setSelectedPago(pago);
+                                            setPendingStatus(pago.estado); // Inicializamos con el estado actual
+                                            setIsModalOpen(true);
+                                        }}
+                                    >
+                                        Gestionar
+                                    </button>
                                 </div>
                             </div>
                         );
@@ -205,41 +248,92 @@ const PagosSeccion = () => {
             </div>
 
             {/* Paginación */}
-            {!loading && (
-                <div style={styles.paginationButtonList}>
-                    {filters.page > 1 && (
-                        <button
-                            name="page"
-                            style={styles.paginationButton}
-                            onClick={() => setFilters(f => ({...f, page: 1}))}
-                        >
-                            Inicio
-                        </button>
-                    )}
-
-                    {prevPageExists && (
-                        <button
-                            name="page"
-                            style={styles.paginationButton}
-                            onClick={() => setFilters(f => ({...f, page: parseInt(f.page) - 1}))}
-                        >
-                            Anterior
-                        </button>
-                    )}
-
-                    <button style={{...styles.paginationButton, backgroundColor: '#eee'}} disabled>
-                        Página {filters.page}
+            {!loading && pagination.last_page > 1 && (
+                <div style={styles.pagination}>
+                    <button 
+                        style={pagination.current_page === 1 ? styles.pageBtnDisabled : styles.pageBtn} 
+                        onClick={() => handlePageChange(pagination.current_page - 1)}
+                        disabled={pagination.current_page === 1}
+                    >
+                        Anterior
                     </button>
+                    
+                    <div style={styles.pageNumbers}>
+                        {(() => {
+                            const total = pagination.last_page;
+                            const current = pagination.current_page;
+                            const maxVisible = 5;
+                            let start = Math.max(1, current - Math.floor(maxVisible / 2));
+                            let end = Math.min(total, start + maxVisible - 1);
 
-                    {nextPageExists && (
-                        <button
-                            name="page"
-                            style={styles.paginationButton}
-                            onClick={() => setFilters(f => ({...f, page: parseInt(f.page) + 1}))}
+                            if (end - start + 1 < maxVisible) {
+                                start = Math.max(1, end - maxVisible + 1);
+                            }
+
+                            return [...Array(end - start + 1).keys()].map(i => {
+                                const page = start + i;
+                                return (
+                                    <button 
+                                        key={page}
+                                        style={current === page ? styles.pageNumberActive : styles.pageNumber}
+                                        onClick={() => handlePageChange(page)}
+                                    >
+                                        {page}
+                                    </button>
+                                );
+                            });
+                        })()}
+                    </div>
+
+                    <button 
+                        style={pagination.current_page === pagination.last_page ? styles.pageBtnDisabled : styles.pageBtn} 
+                        onClick={() => handlePageChange(pagination.current_page + 1)}
+                        disabled={pagination.current_page === pagination.last_page}
+                    >
+                        Siguiente
+                    </button>
+                </div>
+            )}
+
+            {/* Modal de Actualización */}
+            {isModalOpen && selectedPago && (
+                <div style={styles.overlay}>
+                    <div style={styles.modal}>
+                        <h3 style={{ marginTop: 0 }}>Gestionar Pago</h3>
+                        <div style={{ marginBottom: '15px', fontSize: '0.9rem', lineHeight: '1.4' }}>
+                            <p><strong>ID Pago:</strong> {selectedPago.id_pago}</p>
+                            <p><strong>Alumno:</strong> {selectedPago.alumno.nombre} {selectedPago.alumno.apellidos}</p>
+                            <p><strong>Importe:</strong> {selectedPago.importe}€</p>
+                        </div>
+
+                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.9rem' }}>Estado:</label>
+                        <select
+                            style={{ ...styles.filtersBox, width: '100%', marginBottom: '20px' }}
+                            value={pendingStatus}
+                            onChange={(e) => setPendingStatus(e.target.value)}
                         >
-                            Siguiente
-                        </button>
-                    )}
+                            {statusOptions.map(opt => (
+                                <option key={opt} value={opt}>
+                                    {opt.charAt(0) + opt.slice(1).toLowerCase()}
+                                </option>
+                            ))}
+                        </select>
+
+                        <div style={{ display: 'flex', gap: '10px' }}>
+                            <button
+                                style={{ ...styles.paginationButton, flex: 1, backgroundColor: '#aa2c2c', color: 'white', border: 'none' }}
+                                onClick={handleUpdateStatus}
+                            >
+                                Confirmar
+                            </button>
+                            <button
+                                style={{ ...styles.paginationButton, flex: 1, backgroundColor: '#eee' }}
+                                onClick={() => setIsModalOpen(false)}
+                            >
+                                Cerrar
+                            </button>
+                        </div>
+                    </div>
                 </div>
             )}
 
@@ -340,22 +434,38 @@ const styles = {
         animation: 'spin 1s linear infinite',
         marginBottom: '10px'
     },
-    paginationButtonList: {
+    pagination: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '10px' },
+    pageBtn: { padding: '8px 12px', background: '#aa2c2c', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' },
+    pageBtnDisabled: { padding: '8px 12px', background: '#ccc', color: '#666', border: 'none', borderRadius: '6px', cursor: 'not-allowed' },
+    pageNumbers: { display: 'flex', gap: '5px' },
+    pageNumber: { padding: '6px 12px', background: '#f0f0f0', border: 'none', borderRadius: '6px', cursor: 'pointer' },
+    pageNumberActive: { padding: '6px 12px', background: '#aa2c2c', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold' },
+    updateButton: {
+        fontSize: '0.75rem',
+        padding: '5px 10px',
+        cursor: 'pointer',
+        borderRadius: '6px',
+        border: '1px solid #ddd',
+        backgroundColor: '#f8f9fa'
+    },
+    overlay: {
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '100vw',
+        height: '100vh',
+        backgroundColor: 'rgba(0,0,0,0.6)',
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        gap: '10px',
-        marginTop: '20px',
-        padding: '10px',
+        zIndex: 1000
     },
-    paginationButton: {
-        padding: '8px 16px',
-        border: '1px solid #ccc',
-        fontSize: '0.9rem',
-        borderRadius: '6px',
-        cursor: 'pointer',
+    modal: {
         backgroundColor: 'white',
-        transition: '0.2s'
+        padding: '30px',
+        borderRadius: '15px',
+        width: '380px',
+        boxShadow: '0 10px 25px rgba(0,0,0,0.2)'
     }
 };
 

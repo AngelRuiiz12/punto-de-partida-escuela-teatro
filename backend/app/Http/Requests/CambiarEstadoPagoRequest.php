@@ -8,7 +8,7 @@ class CambiarEstadoPagoRequest extends FormRequest
 {
     public function rules(): array {
         return [
-            'estado' => 'required|in:VALIDADO,RECHAZADO', // Valores permitidos: VALIDADO o RECHAZADO
+            'estado' => 'required|in:VALIDADO,RECHAZADO,PENDIENTE', // Valores permitidos: VALIDADO, RECHAZADO o PENDIENTE
             'id_pago' => 'required',
         ];
     }

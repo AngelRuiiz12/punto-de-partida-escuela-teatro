@@ -47,6 +47,8 @@ Route::middleware(['auth:sanctum', 'ability:alumno'])->group(function () {
     // Consultar los datos del alumno actual.
     Route::get('/alumno/datos', [AlumnoController::class, 'consultarDatosUsuarioActual']);
     Route::put('/alumno/datos', [AlumnoController::class, 'actualizarDatosAlumnoActual']);
+    Route::put('/alumno/password', [AlumnoController::class, 'cambiarPasswordAlumnoActual']);
+    Route::post('/alumno/datos-pago', [AlumnoController::class, 'actualizarDatosPagoAlumnoActual']);
 
 });
 
@@ -66,7 +68,14 @@ Route::middleware(['auth:sanctum', 'ability:admin'])->group(function () {
     });
 
     Route::get('/alumnos', [AlumnoController::class, 'index']); // Listar todos los alumnos con paginación.
+    Route::put('/alumnos/{id}', [AlumnoController::class, 'update']); // Actualizar un alumno
     Route::post('/alumnos/grupos/asociar', [AlumnoController::class, 'asociarAlumnoConGrupo']);
+    Route::delete('/alumnos/grupos/asociar/{id}', [AlumnoController::class, 'eliminarAsociacion']); // Eliminar asociación
+
+    Route::post('/grupos', [GrupoController::class, 'store']); // Crear grupo
+    Route::put('/grupos/{id}', [GrupoController::class, 'update']);
+    Route::delete('/grupos/{id}', [GrupoController::class, 'destroy']); // Eliminar grupo
+    Route::post('/grupos/nuevo-curso', [GrupoController::class, 'crearNuevoCursoAcademico']);
 
     // Rutas para gestión de pagos
     Route::get('/pagos', [PagoController::class, 'listarTodosLosPagos']); // Listar todos los pagos realizados por alumnos.

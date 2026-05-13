@@ -11,9 +11,11 @@ use App\Models\Alumno;
 use App\Models\Grupo;
 use App\Models\RelacionAlumnoGrupo;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class AlumnoController extends Controller
 {
@@ -53,9 +55,32 @@ class AlumnoController extends Controller
      * Listar todos los alumnos (acceso de administrador).
      * @return AlumnoCollection Contiene una lista paginada de alumnos.
      */
-    public function index(): AlumnoCollection
+    public function index(\Illuminate\Http\Request $request): AlumnoCollection
     {
-        $alumnos = Alumno::paginate(10);
+        $query = Alumno::with('asociacionesConGrupos.grupo');
+
+        // Filtro de búsqueda (Nombre, Apellidos o Email - Insensible a mayúsculas y tildes)
+        $query->when($request->search, function ($q, $search) {
+            $q->where(function ($sub) use ($search) {
+                $sub->whereRaw('unaccent(nombre) ilike unaccent(?)', ["%{$search}%"])
+                    ->orWhereRaw('unaccent(apellidos) ilike unaccent(?)', ["%{$search}%"])
+                    ->orWhereRaw('unaccent(email) ilike unaccent(?)', ["%{$search}%"]);
+            });
+        });
+
+        // Filtro por Grupo específico
+        $query->when($request->id_grupo, function ($q, $idGrupo) {
+            $q->whereHas('asociacionesConGrupos', function ($sub) use ($idGrupo) {
+                $sub->where('id_grupo', $idGrupo);
+            });
+        });
+
+        // Filtro especial: Alumnos sin grupo asignado
+        $query->when($request->sin_grupo == 'true', function ($q) {
+            $q->doesntHave('asociacionesConGrupos');
+        });
+
+        $alumnos = $query->paginate(10);
 
         return new AlumnoCollection($alumnos);
 
@@ -71,7 +96,12 @@ class AlumnoController extends Controller
         $alumno = Alumno::findOrFail($req->id_alumno);
         $grupo = Grupo::findOrFail($req->id_grupo);
 
-        $asoc = RelacionAlumnoGrupo::create($req->all());
+
+        $asoc = RelacionAlumnoGrupo::create([
+            'id_alumno' => $req->id_alumno,
+            'id_grupo' => $req->id_grupo,
+            'curso' => $grupo->curso,
+        ]);
 
         return response()->json([
             'status' => 'success',
@@ -98,6 +128,82 @@ class AlumnoController extends Controller
 
         return new AlumnoResource($alumno);
 
+    }
+
+    /**
+     * Actualizar los datos de cualquier alumno (acceso de administrador).
+     */
+    public function update(UpdateAlumnoRequest $req, $id): JsonResource
+    {
+        $alumno = Alumno::findOrFail($id);
+        $alumno->update($req->all());
+
+        return new AlumnoResource($alumno);
+    }
+
+    /**
+     * Eliminar una asociación específica entre alumno y grupo.
+     */
+    public function eliminarAsociacion($id): JsonResponse
+    {
+        $asoc = RelacionAlumnoGrupo::findOrFail($id);
+        $asoc->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Asociación eliminada correctamente'
+        ]);
+    }
+
+    public function cambiarPasswordAlumnoActual(Request $req): JsonResponse
+    {
+        $validated = $req->validate([
+            'password_actual' => 'required|string',
+            'password_nueva' => 'required|string|min:6|confirmed',
+        ]);
+
+        $alumno = Alumno::findOrFail(Auth::id());
+
+        if (!Hash::check($validated['password_actual'], $alumno->password)) {
+            return response()->json([
+                'message' => 'La contraseña actual no es correcta.'
+            ], 422);
+        }
+
+        $alumno->update([
+            'password' => $validated['password_nueva']
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Contraseña actualizada correctamente.'
+        ]);
+    }
+
+    public function actualizarDatosPagoAlumnoActual(Request $req): JsonResource
+    {
+        $validated = $req->validate([
+            'titular_cuenta' => 'required|string|max:255',
+            'iban' => 'required|string|max:34',
+            'entidad_bancaria' => 'nullable|string|max:255',
+            'certificado_bancario' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:4096',
+        ]);
+
+        $alumno = Alumno::findOrFail(Auth::id());
+
+        if ($req->hasFile('certificado_bancario')) {
+            if ($alumno->certificado_bancario) {
+                Storage::disk('public')->delete($alumno->certificado_bancario);
+            }
+
+            $validated['certificado_bancario'] = $req
+                ->file('certificado_bancario')
+                ->store('certificados-bancarios', 'public');
+        }
+
+        $alumno->update($validated);
+
+        return new AlumnoResource($alumno);
     }
 
 }

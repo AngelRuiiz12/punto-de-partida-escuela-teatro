@@ -1,83 +1,81 @@
 # Alumnos
 
-### Listar todos alumnos (solo accesible a administradores)
+Este documento detalla la gestión de alumnos tanto para administradores como para los propios alumnos.
 
-Haz una petición `GET` al `/api/alumnos`, **no hace falta parámetros para la página 1**, pero si quieres avanzar páginas, tienes que añadir el parámetro `page` como ves abajo:
-```
-http://localhost:8000/api/alumnos?page=2
-```
+## Gestión de Administrador (Panel de Control)
 
-La respuesta va a contener un array llamado `data` con los objetos de alumnos, y más objetos relacionados con la paginación:
+Todas estas acciones requieren autenticación de administrador (`ability:admin`).
+
+### 1. Listar Alumnos con Filtrado Avanzado
+Petición `GET /api/alumnos`. Soporta paginación y los siguientes parámetros de búsqueda:
+- `page`: Número de página.
+- `search`: Término de búsqueda (Nombre, Apellidos o Email).
+- `id_grupo`: Filtra por un grupo específico.
+- `sin_grupo`: (Booleano) Si es `true`, devuelve solo alumnos sin ninguna matrícula activa.
+
+**Ejemplo de respuesta:**
 ````json
 {
     "data": [
         {
             "id_alumno": 2,
-            "nombre": "Alejandro",
-            "apellidos": "García García",
-            "email": "alejandro.garcía3197@example.com",
-            "telefono": "+34 658367947",
-            "matriculaciones": []
-        },
-        {
-            "id_alumno": 3,
-            "nombre": "María",
-            "apellidos": "García García",
-            "email": "maría.garcía6393@example.com",
-            "telefono": "+34 650730975",
-            "matriculaciones": []
+            "nombre": "Ana",
+            "apellidos": "Martínez",
+            "email": "ana@ejemplo.com",
+            "telefono": "600111222",
+            "matriculaciones": [
+                {
+                    "id_alumno_grupo": 1,
+                    "id_grupo": 1,
+                    "nombre_grupo": "Básico - Lunes (17:00)",
+                    "curso": "2025-26"
+                }
+            ]
         }
     ],
-    "links": {
-        "first": "http://localhost:8000/api/alumnos?page=1",
-        "last": "http://localhost:8000/api/alumnos?page=11",
-        "prev": null,
-        "next": "http://localhost:8000/api/alumnos?page=2"
-    }
+    "links": { ... }
 }
 ````
 
-### Asociar un alumno con un grupo (solo accesible a administradores)
-
-Haz una petición `POST` al `/api/alumnos/grupos/asociar` con un cuerpo con la siguiente estructura:
-````json
+### 2. Modificar Datos de un Alumno
+Petición `PUT /api/alumnos/{id}`. Permite al administrador corregir la información personal de cualquier alumno.
+Cuerpo de la petición:
+```json
 {
-    "id_alumno" : 111,
-    "id_grupo" : 222,
-    "curso" : "2026"
+    "nombre": "Nombre Actualizado",
+    "apellidos": "Apellidos Actualizados",
+    "email": "email@test.com",
+    "telefono": "666000111"
 }
-````
+```
 
-Si el código de la respuesta es 200, se ha creado la asociación correctamente.
+### 3. Gestión de Matrículas (Grupos)
+- **Asociar**: `POST /api/alumnos/grupos/asociar`
+  - Requiere: `id_alumno`, `id_grupo`, `curso`.
+- **Eliminar Matrícula**: `DELETE /api/alumnos/grupos/asociar/{id}`
+  - Desvincula al alumno del grupo eliminando el registro en la tabla intermedia.
 
-### Consultar datos alumno actual (solo accesible a alumnos)
+---
 
-Haz una petición `GET` al `/api/alumno/datos`, el cuerpo de la respuesta tendrá los siguientes campos:
-````json
-{
-    "data": {
-        "id_alumno": 1,
-        "nombre": "juan",
-        "apellidos": "miguel",
-        "email": "juan@test.com",
-        "telefono": "777 77 77 77",
-        "matriculaciones": [
-            {
-                "id_alumno_grupo": 1,
-                "id_alumno": 1,
-                "curso": "2026",
-                "id_grupo": 1
-            }
-        ]
-    }
-}
-````
+## Interfaz de Usuario (Frontend)
 
-El array matriculaciones son los objetos de asociación con grupos.
+La gestión se realiza mediante el componente `AlumnosSeccion.jsx`, que utiliza un sistema de **Modales**:
+- **Detalles**: Vista completa de la ficha del alumno y su historial de grupos.
+- **Modificar**: Formulario de edición de datos personales.
+- **Asociar**: Panel mixto para ver/eliminar asociaciones actuales y añadir nuevas.
 
-### Actualizar datos alumno actual (solo accesible a alumnos)
+---
 
-Haz una petición `PUT` al `/api/alumno/datos`, el cuerpo tiene que tener esta estructura, (para no cambiar un dato, sube el valor anterior):
+## Gestión del Alumno (Perfil)
+
+Estas acciones requieren autenticación de alumno (`ability:alumno`).
+
+### Consultar datos propios
+Petición `GET /api/alumno/datos`. Devuelve la ficha completa del alumno autenticado.
+
+### Actualizar datos propios
+Petición `PUT /api/alumno/datos`. El alumno solo puede modificar ciertos campos de su perfil.
+Cuerpo de la petición:
 ````json
 {
     "nombre" : "miguel",
@@ -85,5 +83,3 @@ Haz una petición `PUT` al `/api/alumno/datos`, el cuerpo tiene que tener esta e
     "telefono" : "666 66 66 66"
 }
 ````
-
-La respuesta de esto tendrá el mismo contenido que la consulta de datos del alumno actual.

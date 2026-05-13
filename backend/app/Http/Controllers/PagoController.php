@@ -46,12 +46,12 @@ class PagoController extends Controller
         $ids_alumnos = [];
 
         if ($req->apellido) {
-            $ids_alumnos = Alumno::where('apellidos', 'LIKE', $req->apellido . "%")
+            $ids_alumnos = Alumno::whereRaw('unaccent(apellidos) ilike unaccent(?)', ["%{$req->apellido}%"])
                 ->pluck('id_alumno')
                 ->toArray();
 
             if (count($ids_alumnos) == 0) {
-                return pagoResource::collection([]);
+                return PagoResource::collection([]);
             }
         }
 

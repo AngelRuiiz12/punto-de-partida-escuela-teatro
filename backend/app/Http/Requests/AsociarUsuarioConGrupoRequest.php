@@ -10,8 +10,7 @@ class AsociarUsuarioConGrupoRequest extends FormRequest
     public function rules() {
         return [
             'id_alumno' => 'required|numeric',
-            'id_grupo' => 'required|numeric',
-            'curso' => 'required',
+            'id_grupo' => 'required|numeric'
         ];
     }
 
