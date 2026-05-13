@@ -47,6 +47,8 @@ Route::middleware(['auth:sanctum', 'ability:alumno'])->group(function () {
     // Consultar los datos del alumno actual.
     Route::get('/alumno/datos', [AlumnoController::class, 'consultarDatosUsuarioActual']);
     Route::put('/alumno/datos', [AlumnoController::class, 'actualizarDatosAlumnoActual']);
+    Route::put('/alumno/password', [AlumnoController::class, 'cambiarPasswordAlumnoActual']);
+    Route::post('/alumno/datos-pago', [AlumnoController::class, 'actualizarDatosPagoAlumnoActual']);
 
 });
 

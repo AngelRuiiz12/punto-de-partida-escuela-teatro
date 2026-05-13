@@ -25,6 +25,10 @@ class Alumno extends Authenticatable
         'email',
         'password',
         "telefono",
+        'titular_cuenta',
+        'iban',
+        'entidad_bancaria',
+        'certificado_bancario',
     ];
 
     // Propiedades que no se incluyen en el json si se devuelve el objeto al usuario final.
