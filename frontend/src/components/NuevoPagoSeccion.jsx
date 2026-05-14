@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import {useEffect, useMemo, useState} from "react";
 import api from "../api/axios.js";
 import { useNavigate, useOutletContext } from "react-router-dom";
 
@@ -14,6 +14,10 @@ const NuevoPagoSeccion = () => {
 
     const [periodos, setPeriodos] = useState([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const formatter = useMemo(() => new Intl.DateTimeFormat('es-ES', {
+        dateStyle: 'medium'
+    }), []);
 
     useEffect(() => {
         const obtenerPeriodos = async () => {
@@ -67,18 +71,22 @@ const NuevoPagoSeccion = () => {
             <form onSubmit={handleSubmit} style={styles.formGrid}>
                 {/* Full Width Row */}
                 <div style={styles.fullWidth}>
-                    <label style={{...styles.label, marginRight: '1rem'}}>Periodo Académico</label>
+                    <label style={{...styles.label, marginRight: '1rem'}}>Periodo de Pago</label>
                     <select
                         style={styles.input}
                         value={idPeriodo}
                         onChange={(e) => setIdPeriodo(e.target.value)}
                     >
                         <option value="" disabled>Seleccione un ciclo</option>
-                        {periodos.map((p) => (
-                            <option key={p.id_periodo} value={p.id_periodo}>
-                                {p.fecha_inicio} — {p.fecha_final}
-                            </option>
-                        ))}
+                        {periodos.map(periodo => {
+                            const startDate = new Date(periodo.fecha_inicio.replace(/-/g, '\/'));
+                            const endDate = new Date(periodo.fecha_final.replace(/-/g, '\/'));
+                            return (
+                                <option key={periodo.id_periodo} value={periodo.id_periodo}>
+                                    {`${formatter.format(startDate)} hasta ${formatter.format(endDate)}`}
+                                </option>
+                            );
+                        })}
                     </select>
                 </div>
 
@@ -107,7 +115,7 @@ const NuevoPagoSeccion = () => {
                     >
                         {grupos.map((g) => (
                             <option value={g.id_grupo} key={`${g.id_grupo}_${g.curso}`}>
-                                {g.nombre_grupo}
+                                {g.nombre_grupo} | Curso {g.curso}
                             </option>
                         ))}
                     </select>
