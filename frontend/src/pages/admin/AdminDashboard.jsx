@@ -7,7 +7,8 @@ import {
   CreditCard, 
   Calendar, 
   FileText, 
-  LogOut 
+  LogOut,
+  Settings
 } from "lucide-react";
 
 const AdminPanel = () => {
@@ -92,6 +93,16 @@ const AdminPanel = () => {
             to={'facturacion'}
           >
             <FileText size={18} style={styles.navIcon} /> Facturación
+          </NavLink>
+          <NavLink
+              style={({ isActive }) => ({
+                ...styles.sidebarButton,
+                ...(isActive && styles.sidebarButtonActive),
+              })}
+              className={'adminNavLink'}
+              to={'configuracion'}
+          >
+            <Settings size={18} style={styles.navIcon} /> Configuración
           </NavLink>
           <button onClick={handleLogout} style={styles.logoutBtn}>
             <LogOut size={18} style={styles.navIcon} /> Cerrar Sesión
