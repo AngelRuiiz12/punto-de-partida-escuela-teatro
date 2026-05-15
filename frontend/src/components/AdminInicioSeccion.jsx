@@ -135,13 +135,17 @@ const AdminInicioSeccion = () => {
                     Alumno ID {pago.id_alumno} · {pago.metodo_pago || "Método no indicado"}
                   </p>
                 </div>
-                <div className="paymentRight">
-                  <strong className="paymentAmount">{formatCurrency(pago.importe)}</strong>
+
+                <div className="paymentStatusDate">
+                  <span className={`statusBadge status-${(pago.estado || "SIN-ESTADO").toLowerCase()}`}>
+                    {pago.estado || "SIN ESTADO"}
+                  </span>
                   <span className="paymentDate">{formatDate(pago.fecha)}</span>
                 </div>
-                <span className={`statusBadge status-${(pago.estado || "SIN-ESTADO").toLowerCase()}`}>
-                  {pago.estado || "SIN ESTADO"}
-                </span>
+
+                <div className="paymentAmountContainer">
+                  <strong className="paymentAmount">{formatCurrency(pago.importe)}</strong>
+                </div>
               </div>
             ))}
           </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import api from "../api/axios.js";
+import "./AlumnosSeccion.css";
 
 const AlumnosSeccion = () => {
     const [alumnos, setAlumnos] = useState([]);
@@ -163,12 +164,12 @@ const AlumnosSeccion = () => {
     };
 
     return (
-        <div style={styles.card}>
-            <h2>Listado de Alumnos</h2>
+        <div className="alumnosCard">
+            <h2 className="alumnosTitle">Listado de Alumnos</h2>
 
-            <div style={styles.filtersRow}>
+            <div className="filtersRow">
                 <input
-                    style={styles.nameFilter}
+                    className="nameFilter"
                     type="text"
                     placeholder="Buscar por nombre o email..."
                     value={searchTerm}
@@ -176,7 +177,7 @@ const AlumnosSeccion = () => {
                 />
 
                 <select
-                    style={styles.filtersBox}
+                    className="filtersBox"
                     name="id_grupo"
                     value={filters.id_grupo}
                     onChange={handleFilterChange}
@@ -190,7 +191,7 @@ const AlumnosSeccion = () => {
                     ))}
                 </select>
 
-                <label style={styles.checkboxLabel}>
+                <label className="checkboxLabel">
                     <input
                         type="checkbox"
                         name="sin_grupo"
@@ -201,15 +202,15 @@ const AlumnosSeccion = () => {
                 </label>
             </div>
 
-            <div style={styles.alumnosList}>
+            <div className="alumnosList">
                 {loading ? (
-                    <div style={styles.loaderContainer}>
+                    <div className="loaderContainer">
                         <div className="loading-spinner"></div>
                     </div>
                 ) : (
                     alumnos.map((alumno) => (
-                        <div key={alumno.id_alumno} style={styles.alumnoEntry}>
-                            <div style={styles.alumnoInfo}>
+                        <div key={alumno.id_alumno} className="alumnoEntry">
+                            <div className="alumnoInfo">
                                 <p><strong>{alumno.nombre} {alumno.apellidos}</strong></p>
                                 <p style={{fontSize: '0.85rem', color: '#666', marginBottom: '4px'}}>{alumno.email}</p>
                                 <p style={{fontSize: '0.9rem', color: '#444'}}>
@@ -219,10 +220,10 @@ const AlumnosSeccion = () => {
                                 </p>
                             </div>
 
-                            <div style={styles.actionButtons}>
-                                <button style={styles.btnDetalles} onClick={() => openModal(alumno, 'detalles')}>Ver detalles</button>
-                                <button style={styles.btnAsociar} onClick={() => openModal(alumno, 'asociar')}>Asociar</button>
-                                <button style={styles.btnModificar} onClick={() => openModal(alumno, 'modificar')}>Modificar</button>
+                            <div className="actionButtons">
+                                <button className="btnAction" onClick={() => openModal(alumno, 'detalles')}>Ver detalles</button>
+                                <button className="btnAction" onClick={() => openModal(alumno, 'asociar')}>Asociar</button>
+                                <button className="btnAction" onClick={() => openModal(alumno, 'modificar')}>Modificar</button>
                             </div>
                         </div>
                     ))
@@ -234,20 +235,20 @@ const AlumnosSeccion = () => {
             </div>
 
             {modalMode && (
-                <div style={styles.modalOverlay}>
-                    <div style={styles.modalContent}>
-                        <div style={styles.modalHeader}>
+                <div className="modalOverlay">
+                    <div className="modalContent">
+                        <div className="modalHeader">
                             <h3>
                                 {modalMode === 'detalles' && 'Detalles del Alumno'}
                                 {modalMode === 'asociar' && 'Gestionar Asociaciones'}
                                 {modalMode === 'modificar' && 'Modificar Alumno'}
                             </h3>
-                            <button style={styles.closeBtn} onClick={closeModal}>&times;</button>
+                            <button className="closeBtn" onClick={closeModal}>&times;</button>
                         </div>
 
-                        <div style={styles.modalBody}>
+                        <div className="modalBody">
                             {modalMode === 'detalles' && selectedAlumno && (
-                                <div style={styles.detailsView}>
+                                <div className="detailsView">
                                     <p><strong>ID:</strong> {selectedAlumno.id_alumno}</p>
                                     <p><strong>Nombre:</strong> {selectedAlumno.nombre} {selectedAlumno.apellidos}</p>
                                     <p><strong>Email:</strong> {selectedAlumno.email}</p>
@@ -265,30 +266,30 @@ const AlumnosSeccion = () => {
                             )}
 
                             {modalMode === 'modificar' && (
-                                <form onSubmit={handleUpdateAlumno} style={styles.modalForm}>
-                                    <input type="text" placeholder="Nombre" value={formData.nombre} onChange={e => setFormData({...formData, nombre: e.target.value})} style={styles.modalInput} required />
-                                    <input type="text" placeholder="Apellidos" value={formData.apellidos} onChange={e => setFormData({...formData, apellidos: e.target.value})} style={styles.modalInput} required />
-                                    <input type="email" placeholder="Email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} style={styles.modalInput} required />
-                                    <input type="text" placeholder="Teléfono" value={formData.telefono} onChange={e => setFormData({...formData, telefono: e.target.value})} style={styles.modalInput} />
-                                    <button type="submit" style={styles.btnSave}>Guardar cambios</button>
+                                <form onSubmit={handleUpdateAlumno} className="modalForm">
+                                    <input type="text" placeholder="Nombre" value={formData.nombre} onChange={e => setFormData({...formData, nombre: e.target.value})} className="modalInput" required />
+                                    <input type="text" placeholder="Apellidos" value={formData.apellidos} onChange={e => setFormData({...formData, apellidos: e.target.value})} className="modalInput" required />
+                                    <input type="email" placeholder="Email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} className="modalInput" required />
+                                    <input type="text" placeholder="Teléfono" value={formData.telefono} onChange={e => setFormData({...formData, telefono: e.target.value})} className="modalInput" />
+                                    <button type="submit" className="btnSave">Guardar cambios</button>
                                 </form>
                             )}
 
                             {modalMode === 'asociar' && selectedAlumno && (
                                 <div>
                                     <h4>Asociaciones actuales</h4>
-                                    <div style={styles.asocList}>
+                                    <div className="asocList">
                                         {selectedAlumno.matriculaciones.map(m => (
-                                            <div key={m.id_alumno_grupo} style={styles.asocItem}>
+                                            <div key={m.id_alumno_grupo} className="asocItem">
                                                 <span>{m.nombre_grupo} ({m.curso})</span>
-                                                <button style={styles.btnDelete} onClick={() => handleEliminarAsoc(m.id_alumno_grupo)}>Eliminar</button>
+                                                <button className="btnDelete" onClick={() => handleEliminarAsoc(m.id_alumno_grupo)}>Eliminar</button>
                                             </div>
                                         ))}
                                     </div>
                                     <hr />
                                     <h4>Nueva Asociación</h4>
-                                    <form onSubmit={handleAsociar} style={styles.associationFormModal}>
-                                        <select style={styles.modalSelect} value={newAsoc.id_grupo} onChange={e => setNewAsoc({...newAsoc, id_grupo: e.target.value})}>
+                                    <form onSubmit={handleAsociar} className="modalForm">
+                                        <select className="modalSelect" value={newAsoc.id_grupo} onChange={e => setNewAsoc({...newAsoc, id_grupo: e.target.value})}>
                                             <option value="">Seleccionar Grupo</option>
                                             {grupos.map(g => (
                                                 <option key={g.id_grupo} value={g.id_grupo}>
@@ -296,7 +297,7 @@ const AlumnosSeccion = () => {
                                                 </option>
                                             ))}
                                         </select>
-                                        <button type="submit" style={styles.btnSave}>Añadir</button>
+                                        <button type="submit" className="btnSave">Añadir</button>
                                     </form>
                                 </div>
                             )}
@@ -306,16 +307,16 @@ const AlumnosSeccion = () => {
             )}
 
             {!loading && pagination.last_page > 1 && (
-                <div style={styles.pagination}>
+                <div className="pagination">
                     <button 
-                        style={pagination.current_page === 1 ? styles.pageBtnDisabled : styles.pageBtn} 
+                        className={pagination.current_page === 1 ? "pageBtnDisabled" : "pageBtn"} 
                         onClick={() => handlePageChange(pagination.current_page - 1)}
                         disabled={pagination.current_page === 1}
                     >
                         Anterior
                     </button>
-                    
-                    <div style={styles.pageNumbers}>
+
+                    <div className="pageNumbers">
                         {(() => {
                             const total = pagination.last_page;
                             const current = pagination.current_page;
@@ -332,7 +333,7 @@ const AlumnosSeccion = () => {
                                 return (
                                     <button 
                                         key={page}
-                                        style={current === page ? styles.pageNumberActive : styles.pageNumber}
+                                        className={current === page ? "pageNumberActive" : "pageNumber"}
                                         onClick={() => handlePageChange(page)}
                                     >
                                         {page}
@@ -343,7 +344,7 @@ const AlumnosSeccion = () => {
                     </div>
 
                     <button 
-                        style={pagination.current_page === pagination.last_page ? styles.pageBtnDisabled : styles.pageBtn} 
+                        className={pagination.current_page === pagination.last_page ? "pageBtnDisabled" : "pageBtn"} 
                         onClick={() => handlePageChange(pagination.current_page + 1)}
                         disabled={pagination.current_page === pagination.last_page}
                     >
@@ -353,42 +354,6 @@ const AlumnosSeccion = () => {
             )}
         </div>
     );
-};
-
-const styles = {
-    card: { backgroundColor: 'white', padding: '20px', borderRadius: '12px', boxShadow: '0 0 10px rgba(0,0,0,0.1)' },
-    filtersRow: { display: "flex", flexDirection: 'row', alignItems: 'center', justifyContent: 'start', gap: '1.2rem', width: '100%', marginBottom: '20px', flexWrap: 'wrap' },
-    filtersBox: { padding: "0.8rem", border: "1px solid #ccc", borderRadius: "8px", cursor: 'pointer', backgroundColor: 'white' },
-    nameFilter: { padding: '0.8rem', width: '18rem', border: "1px solid #ccc", borderRadius: "8px" },
-    checkboxLabel: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', cursor: 'pointer', userSelect: 'none' },
-    alumnosList: { display: 'flex', flexDirection: 'column', width: '100%', padding: '20px 0', gap: '12px', minHeight: '200px' },
-    loaderContainer: { display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', height: '100px' },
-    alumnoEntry: { display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: '15px', border: '1px solid #eee', borderRadius: '8px', backgroundColor: '#f9f9f9' },
-    alumnoInfo: { flex: 1 },
-    actionButtons: { display: 'flex', gap: '8px' },
-    btnDetalles: { padding: '8px 12px', backgroundColor: '#aa2c2c', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
-    btnAsociar: { padding: '8px 12px', backgroundColor: '#aa2c2c', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
-    btnModificar: { padding: '8px 12px', backgroundColor: '#aa2c2c', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
-    modalOverlay: { position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 },
-    modalContent: { backgroundColor: 'white', padding: '25px', borderRadius: '12px', width: '500px', maxWidth: '90%', maxHeight: '90vh', overflowY: 'auto' },
-    modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee', marginBottom: '15px' },
-    closeBtn: { background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer' },
-    modalBody: { padding: '10px 0' },
-    modalForm: { display: 'flex', flexDirection: 'column', gap: '12px' },
-    modalInput: { padding: '10px', borderRadius: '4px', border: '1px solid #ccc' },
-    btnSave: { padding: '10px', backgroundColor: '#aa2c2c', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' },
-    detailsView: { lineHeight: '1.6' },
-    asocList: { display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '15px' },
-    asocItem: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px', backgroundColor: '#f0f0f0', borderRadius: '4px' },
-    btnDelete: { padding: '4px 8px', backgroundColor: '#f44336', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem' },
-    associationFormModal: { display: 'flex', flexDirection: 'column', gap: '10px' },
-    modalSelect: { padding: '10px', borderRadius: '4px', border: '1px solid #ccc' },
-    pagination: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '10px' },
-    pageBtn: { padding: '8px 12px', background: '#aa2c2c', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' },
-    pageBtnDisabled: { padding: '8px 12px', background: '#ccc', color: '#666', border: 'none', borderRadius: '6px', cursor: 'not-allowed' },
-    pageNumbers: { display: 'flex', gap: '5px' },
-    pageNumber: { padding: '6px 12px', background: '#f0f0f0', border: 'none', borderRadius: '6px', cursor: 'pointer' },
-    pageNumberActive: { padding: '6px 12px', background: '#aa2c2c', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold' }
 };
 
 export default AlumnosSeccion;

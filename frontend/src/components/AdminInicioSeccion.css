@@ -111,17 +111,23 @@
   font-size: 0.85rem;
 }
 
-.paymentRight {
+.paymentStatusDate {
   display: flex;
-  justify-content: space-between; /* Spread amount and date on mobile */
+  justify-content: space-between; /* Spread on mobile */
   align-items: center;
   border-top: 1px solid #eee;
   padding-top: 10px;
 }
 
+.paymentAmountContainer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
 .paymentAmount {
   color: #242424;
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: bold;
 }
 
@@ -195,23 +201,25 @@
   .paymentRow {
     flex-direction: row; /* Horizontal on desktop/large tablets */
     display: grid;
-    grid-template-columns: minmax(180px, 1fr) auto auto;
+    grid-template-columns: 1fr auto auto; /* Info | StatusGroup | Amount */
     align-items: center;
-    gap: 16px;
+    gap: 24px;
   }
 
-  .paymentRight {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 4px;
+  .paymentStatusDate {
+    flex-direction: column; /* Stack status above date on desktop */
+    align-items: flex-start;
     border-top: none;
     padding-top: 0;
+    gap: 6px;
   }
 
   .statusBadge {
-    justify-self: end;
-    padding: 8px 12px;
-    font-size: 0.78rem;
+    padding: 6px 10px;
+  }
+
+  .paymentAmountContainer {
+    min-width: 100px;
   }
 }
 
