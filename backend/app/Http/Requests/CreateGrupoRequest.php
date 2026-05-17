@@ -20,6 +20,7 @@ class CreateGrupoRequest extends FormRequest
             'nivel' => 'required|string',
             'sala' => 'required|string',
             'num_max_alumnos' => 'required|integer|min:1',
+            'curso' => 'required|string'
         ];
     }
 }
