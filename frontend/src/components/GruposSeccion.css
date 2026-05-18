@@ -1,0 +1,444 @@
+.gruposContainer {
+  padding: 10px;
+  font-family: sans-serif;
+}
+
+.gruposHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.btnCreate {
+  padding: 12px 15px;
+  background: #aa2c2c;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  width: 100%;
+}
+
+/* Filters */
+.filtersRow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.filterInput {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.btnReset {
+  background: #f8f9fa;
+  border: 1px solid #ddd;
+  padding: 10px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+  width: 100%;
+  color: #555;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btnReset:hover {
+  background: #e2e6ea;
+  border-color: #adb5bd;
+  color: #333;
+}
+
+/* Groups Grid */
+.gruposGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.grupoCard {
+  background-color: white;
+  padding: 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border: 1px solid #eee;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.grupoCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+}
+
+.cursoBadgeList {
+  font-size: 0.75rem;
+  color: #666;
+  background: #f0f0f0;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.cardInfo {
+  font-size: 0.85rem;
+  color: #555;
+  margin: 4px 0;
+}
+
+.badgeContainer {
+  margin-top: 10px;
+}
+
+.grupoAlumnosBadge {
+  font-size: 0.8rem;
+  background-color: #e8f5e9;
+  color: #2e7d32;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.cardActionsFooter {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+  border-top: 1px solid #eee;
+  padding-top: 10px;
+  gap: 10px;
+}
+
+.actionBtnIcon {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #666;
+}
+
+.actionBtnIconDelete {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  color: #ff5252;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Details Modal Specifics */
+.detailsModalContent {
+  width: 600px !important; /* Slightly wider for details */
+}
+
+.detailsActions {
+  margin-bottom: 20px;
+}
+
+.btnAsociar {
+  padding: 10px 12px;
+  background: #aa2c2c;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.btnCancel {
+  padding: 10px 12px;
+  background: #666;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.searchContainer {
+  background: #f1f1f1;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 10px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+}
+
+.searchResults {
+  background: #fff;
+  margin-top: 5px;
+  border-radius: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid #eee;
+}
+
+.searchResultItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+  font-size: 0.9rem;
+}
+
+.btnAddSmall {
+  background: #aa2c2c;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.alumnosListContainer {
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+.alumnoRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.btnDeleteSmall {
+  padding: 6px 10px;
+  background: #ff5252;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  margin-right: 10px; /* Separación de la barra de scroll */
+}
+
+/* Standard Modals Overlay (Shared with create/edit) */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  padding: 15px;
+}
+
+.modalContent {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  width: 500px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 15px;
+}
+
+.closeBtn {
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  cursor: pointer;
+  line-height: 1;
+  color: #999;
+}
+
+.closeBtn:hover {
+  color: #333;
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.formGroup label {
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+  color: #555;
+  font-weight: 600;
+}
+
+.modalInput {
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 1rem;
+}
+
+.btnSave {
+  padding: 14px;
+  background: #aa2c2c;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+  font-size: 1rem;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  margin: 30px 0;
+}
+
+.pageNumbers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pageBtn {
+  padding: 10px 20px;
+  background: #aa2c2c;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  width: 100%;
+}
+
+.pageBtnDisabled {
+  padding: 10px 20px;
+  background: #ccc;
+  color: #666;
+  border: none;
+  border-radius: 6px;
+  cursor: not-allowed;
+  width: 100%;
+}
+
+.pageNumber {
+  padding: 10px 16px;
+  background: #f0f0f0;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pageNumberActive {
+  padding: 10px 16px;
+  background: #aa2c2c;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.loaderContainer {
+  text-align: center;
+  padding: 80px;
+  font-size: 1.2rem;
+  color: #666;
+}
+
+/* Tablet / Large Screens */
+@media (min-width: 768px) {
+  .gruposHeader {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .btnCreate {
+    width: auto;
+  }
+
+  .filtersRow {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .filterInput {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .btnReset {
+    width: auto;
+  }
+
+  .pagination {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .pageBtn, .pageBtnDisabled {
+    width: auto;
+  }
+}
+
+/* Desktop: 1024px+ */
+@media (min-width: 1024px) {
+  .gruposGrid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+
+  .btnAsociar, .btnCancel {
+    width: auto;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

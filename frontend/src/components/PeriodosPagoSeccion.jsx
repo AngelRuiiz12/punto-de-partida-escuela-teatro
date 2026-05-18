@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import api from "../api/axios";
 import { Edit2, Trash2 } from "lucide-react";
+import "./PeriodosPagoSeccion.css";
 
 const PeriodosPagoSeccion = () => {
 
@@ -13,9 +14,6 @@ const PeriodosPagoSeccion = () => {
     const [showModal, setShowModal] = useState(false);
     const [editingId, setEditingId] = useState(null);
     const [formData, setFormData] = useState({ fecha_inicio: "", fecha_final: "" });
-
-    // Estado para el hover de los botones
-    const [hoveredBtn, setHoveredBtn] = useState(null); // formato: 'idPeriodo-tipoAccion'
 
     const fetchPeriodos = useCallback(async (page) => {
         setLoading(true);
@@ -48,7 +46,6 @@ const PeriodosPagoSeccion = () => {
     const handleDelete = async (id) => {
         if (window.confirm("¿Estás seguro de que deseas eliminar este periodo?")) {
             try {
-
                 await api.delete(`/api/periodos-pago/${id}`);
                 fetchPeriodos(currentPage);
             } catch (error) {
@@ -82,96 +79,116 @@ const PeriodosPagoSeccion = () => {
     };
 
     return (
-        <div style={styles.card}>
-            <div style={styles.header}>
-                <h2 style={{ margin: 0 }}>Periodos de pago</h2>
-                <button style={styles.saveButton} onClick={() => setShowModal(true)}>
+        <div className="periodosCard">
+            <div className="periodosHeader">
+                <h2 className="periodosTitle">Periodos de pago</h2>
+                <button className="btnNewPeriodo" onClick={() => setShowModal(true)}>
                     + Nuevo Periodo
                 </button>
             </div>
 
             {loading ? (
-                <div style={styles.loaderContainer}>
-                    <div style={styles.spinner}></div>
+                <div className="loaderContainer">
+                    <div className="loadingSpinner"></div>
                     <p style={{ color: '#666' }}>Cargando datos...</p>
                 </div>
             ) : (
                 <>
-                    <table style={styles.table}>
+                    {/* Desktop Table View (visible on 1024px+) */}
+                    <table className="desktopTable">
                         <thead>
-                        <tr style={styles.tableHeader}>
-                            <th style={styles.th}>ID</th>
-                            <th style={styles.th}>Fecha Inicio</th>
-                            <th style={styles.th}>Fecha Final</th>
-                            <th style={styles.th}>Acciones</th>
-                        </tr>
+                            <tr className="tableHeader">
+                                <th className="th">ID</th>
+                                <th className="th">Fecha Inicio</th>
+                                <th className="th">Fecha Final</th>
+                                <th className="th">Acciones</th>
+                            </tr>
                         </thead>
                         <tbody>
-                        {periodos.length > 0 ? (
-                            periodos.map((p) => (
-                                <tr key={p.id_periodo} style={styles.tableRow}>
-                                    <td style={styles.td}>{p.id_periodo}</td>
-                                    <td style={styles.td}>{p.fecha_inicio}</td>
-                                    <td style={styles.td}>{p.fecha_final}</td>
-                                    <td style={styles.td}>
-                                        <div style={{ display: 'flex', gap: '8px' }}>
-                                            <button
-                                                onClick={() => handleEditClick(p)}
-                                                style={{
-                                                    ...styles.editBtn,
-                                                    backgroundColor: hoveredBtn === `${p.id_periodo}-edit` ? '#aa2c2c' : 'transparent',
-                                                    color: hoveredBtn === `${p.id_periodo}-edit` ? 'white' : '#aa2c2c',
-                                                    transition: '0.2s'
-                                                }}
-                                                onMouseEnter={() => setHoveredBtn(`${p.id_periodo}-edit`)}
-                                                onMouseLeave={() => setHoveredBtn(null)}
-                                                title="Editar periodo"
-                                            >
-                                                <Edit2 size={16} />
-                                            </button>
-                                            <button
-                                                onClick={() => handleDelete(p.id_periodo)}
-                                                style={{
-                                                    ...styles.deleteBtn,
-                                                    backgroundColor: hoveredBtn === `${p.id_periodo}-delete` ? '#dc3545' : 'transparent',
-                                                    color: hoveredBtn === `${p.id_periodo}-delete` ? 'white' : '#dc3545',
-                                                    transition: '0.2s'
-                                                }}
-                                                onMouseEnter={() => setHoveredBtn(`${p.id_periodo}-delete`)}
-                                                onMouseLeave={() => setHoveredBtn(null)}
-                                                title="Eliminar periodo"
-                                            >
-                                                <Trash2 size={16} />
-                                            </button>
-                                        </div>
+                            {periodos.length > 0 ? (
+                                periodos.map((p) => (
+                                    <tr key={p.id_periodo} className="tableRow">
+                                        <td className="td">{p.id_periodo}</td>
+                                        <td className="td">{p.fecha_inicio}</td>
+                                        <td className="td">{p.fecha_final}</td>
+                                        <td className="td">
+                                            <div style={{ display: 'flex', gap: '8px' }}>
+                                                <button
+                                                    className="actionBtn btnEdit"
+                                                    onClick={() => handleEditClick(p)}
+                                                    title="Editar periodo"
+                                                >
+                                                    <Edit2 size={16} />
+                                                </button>
+                                                <button
+                                                    className="actionBtn btnDelete"
+                                                    onClick={() => handleDelete(p.id_periodo)}
+                                                    title="Eliminar periodo"
+                                                >
+                                                    <Trash2 size={16} />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan="4" className="td" style={{ textAlign: 'center', padding: '30px' }}>
+                                        No hay periodos registrados.
                                     </td>
                                 </tr>
-                            ))
-                        ) : (
-                            <tr>
-                                <td colSpan="4" style={{ ...styles.td, textAlign: 'center', padding: '30px' }}>
-                                    No hay periodos registrados.
-                                </td>
-                            </tr>
-                        )}
+                            )}
                         </tbody>
                     </table>
 
-                    <div style={styles.paginationContainer}>
+                    {/* Mobile/Tablet Card View (visible below 1024px) */}
+                    <div className="periodosList">
+                        {periodos.length > 0 ? (
+                            periodos.map((p) => (
+                                <div key={p.id_periodo} className="periodoEntry">
+                                    <div className="periodoInfo">
+                                        <span className="periodoLabel">ID Periodo #{p.id_periodo}</span>
+                                        <div style={{display: 'flex', justifyContent: 'space-between', marginTop: '5px'}}>
+                                            <div>
+                                                <span className="periodoLabel">Inicio</span>
+                                                <div className="periodoValue">{p.fecha_inicio}</div>
+                                            </div>
+                                            <div style={{textAlign: 'right'}}>
+                                                <span className="periodoLabel">Final</span>
+                                                <div className="periodoValue">{p.fecha_final}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="periodoActions">
+                                        <button className="actionBtn btnEdit" onClick={() => handleEditClick(p)}>
+                                            <Edit2 size={16} style={{marginRight: '8px'}}/> Editar
+                                        </button>
+                                        <button className="actionBtn btnDelete" onClick={() => handleDelete(p.id_periodo)}>
+                                            <Trash2 size={16} style={{marginRight: '8px'}}/> Eliminar
+                                        </button>
+                                    </div>
+                                </div>
+                            ))
+                        ) : (
+                            <p style={{textAlign: 'center', padding: '20px', color: '#999'}}>No hay periodos registrados.</p>
+                        )}
+                    </div>
+
+                    <div className="pagination">
                         <button
                             disabled={!prevPageExists}
                             onClick={() => fetchPeriodos(currentPage - 1)}
-                            style={{...styles.pageBtn, cursor: prevPageExists ? 'pointer' : 'not-allowed', opacity: prevPageExists ? 1 : 0.4}}
+                            className={`pageBtn ${!prevPageExists ? 'pageBtnDisabled' : ''}`}
                         >
                             &laquo; Anterior
                         </button>
 
-                        <span style={styles.pageIndicator}>Página {currentPage}</span>
+                        <span className="pageIndicator">Página {currentPage}</span>
 
                         <button
                             disabled={!nextPageExists}
                             onClick={() => fetchPeriodos(currentPage + 1)}
-                            style={{...styles.pageBtn, cursor: nextPageExists ? 'pointer' : 'not-allowed', opacity: nextPageExists ? 1 : 0.4}}
+                            className={`pageBtn ${!nextPageExists ? 'pageBtnDisabled' : ''}`}
                         >
                             Siguiente &raquo;
                         </button>
@@ -180,29 +197,33 @@ const PeriodosPagoSeccion = () => {
             )}
 
             {showModal && (
-                <div style={styles.modalOverlay}>
-                    <div style={styles.modalContent}>
+                <div className="modalOverlay">
+                    <div className="modalContent">
                         <h3 style={{ marginTop: 0 }}>{editingId ? "Editar Periodo" : "Nuevo Periodo"}</h3>
-                        <form onSubmit={handleSubmit}>
-                            <label style={styles.label}>Fecha Inicio</label>
-                            <input
-                                type="date"
-                                style={styles.input}
-                                required
-                                value={formData.fecha_inicio}
-                                onChange={(e) => setFormData({...formData, fecha_inicio: e.target.value})}
-                            />
-                            <label style={styles.label}>Fecha Final</label>
-                            <input
-                                type="date"
-                                style={styles.input}
-                                required
-                                value={formData.fecha_final}
-                                onChange={(e) => setFormData({...formData, fecha_final: e.target.value})}
-                            />
-                            <div style={styles.modalActions}>
-                                <button type="button" onClick={closeModal} style={styles.cancelBtn}>Cancelar</button>
-                                <button type="submit" style={styles.saveButton}>
+                        <form onSubmit={handleSubmit} className="modalForm">
+                            <div className="formGroup">
+                                <label className="formLabel">Fecha Inicio</label>
+                                <input
+                                    type="date"
+                                    className="modalInput"
+                                    required
+                                    value={formData.fecha_inicio}
+                                    onChange={(e) => setFormData({...formData, fecha_inicio: e.target.value})}
+                                />
+                            </div>
+                            <div className="formGroup">
+                                <label className="formLabel">Fecha Final</label>
+                                <input
+                                    type="date"
+                                    className="modalInput"
+                                    required
+                                    value={formData.fecha_final}
+                                    onChange={(e) => setFormData({...formData, fecha_final: e.target.value})}
+                                />
+                            </div>
+                            <div className="modalActions">
+                                <button type="button" onClick={closeModal} className="btnCancel">Cancelar</button>
+                                <button type="submit" className="btnSave">
                                     {editingId ? "Actualizar" : "Guardar"}
                                 </button>
                             </div>
@@ -215,124 +236,3 @@ const PeriodosPagoSeccion = () => {
 };
 
 export default PeriodosPagoSeccion;
-
-const styles = {
-    card: {
-        background: 'white',
-        padding: '24px',
-        borderRadius: '12px',
-        boxShadow: '0 4px 10px rgba(0,0,0,0.08)',
-        marginTop: '20px',
-    },
-    header: {
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: '20px'
-    },
-    table: {
-        width: '100%',
-        borderCollapse: 'collapse',
-    },
-    tableHeader: {
-        textAlign: 'left',
-        borderBottom: '2px solid #f0f0f0',
-    },
-    th: { padding: '12px', color: '#666', fontWeight: 'bold' },
-    td: { padding: '12px', borderBottom: '1px solid #eee' },
-    tableRow: { transition: 'background 0.2s' },
-    editBtn: {
-        background: 'none',
-        border: '1px solid #aa2c2c',
-        color: '#aa2c2c',
-        padding: '5px 8px',
-        borderRadius: '6px',
-        cursor: 'pointer',
-    },
-    deleteBtn: {
-        background: 'none',
-        border: '1px solid #dc3545',
-        color: '#dc3545',
-        padding: '5px 8px',
-        borderRadius: '6px',
-        cursor: 'pointer',
-    },
-    loaderContainer: { textAlign: 'center', padding: '40px' },
-    spinner: {
-        width: '30px',
-        height: '30px',
-        border: '3px solid #f3f3f3',
-        borderTop: '3px solid #aa2c2c',
-        borderRadius: '50%',
-        margin: '0 auto 10px',
-        animation: 'spin 0.8s linear infinite'
-    },
-    paginationContainer: {
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        gap: '15px',
-        marginTop: '25px'
-    },
-    pageBtn: {
-        padding: '8px 16px',
-        backgroundColor: '#aa2c2c',
-        color: 'white',
-        border: 'none',
-        borderRadius: '6px',
-        fontWeight: 'bold'
-    },
-    pageIndicator: { fontWeight: 'bold', color: '#555' },
-    modalOverlay: {
-        position: 'fixed',
-        top: 0, left: 0, right: 0, bottom: 0,
-        backgroundColor: 'rgba(0,0,0,0.5)',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        zIndex: 1000
-    },
-    modalContent: {
-        backgroundColor: 'white',
-        padding: '30px',
-        borderRadius: '12px',
-        width: '350px',
-    },
-    modalActions: {
-        display: 'flex',
-        justifyContent: 'flex-end',
-        gap: '10px',
-        marginTop: '25px'
-    },
-    saveButton: {
-        padding: '10px 20px',
-        backgroundColor: '#aa2c2c',
-        color: 'white',
-        border: 'none',
-        borderRadius: '8px',
-        cursor: 'pointer',
-        fontWeight: 'bold'
-    },
-    cancelBtn: {
-        padding: '10px 20px',
-        backgroundColor: '#eee',
-        color: '#333',
-        border: 'none',
-        borderRadius: '8px',
-        cursor: 'pointer',
-    },
-    input: {
-        width: '100%',
-        padding: '10px',
-        marginTop: '5px',
-        borderRadius: '8px',
-        border: '1px solid #ccc',
-        boxSizing: 'border-box',
-    },
-    label: {
-        display: 'block',
-        marginTop: '15px',
-        fontSize: '14px',
-        fontWeight: 'bold',
-    },
-};

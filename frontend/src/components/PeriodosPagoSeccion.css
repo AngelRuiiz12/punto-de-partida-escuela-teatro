@@ -1,0 +1,315 @@
+.periodosCard {
+  background: white;
+  padding: 15px; /* Reduced for mobile */
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  margin-top: 20px;
+}
+
+.periodosHeader {
+  display: flex;
+  flex-direction: column; /* Mobile first: Stacked */
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.periodosTitle {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.btnNewPeriodo {
+  padding: 12px 20px;
+  background-color: #aa2c2c;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  width: 100%; /* Full width on mobile */
+  transition: background-color 0.2s;
+}
+
+.btnNewPeriodo:hover {
+  background-color: #8b2323;
+}
+
+/* Period List (Card style for mobile) */
+.periodosList {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.periodoEntry {
+  background: #f9f9f9;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.periodoInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.periodoLabel {
+  font-size: 0.75rem;
+  color: #777;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.periodoValue {
+  font-size: 1rem;
+  color: #333;
+  font-weight: 500;
+}
+
+.periodoActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  border-top: 1px solid #eee;
+  padding-top: 10px;
+}
+
+.actionBtn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.2s;
+  background: none;
+}
+
+.btnEdit {
+  border: 1px solid #aa2c2c;
+  color: #aa2c2c;
+}
+
+.btnEdit:hover {
+  background-color: #aa2c2c;
+  color: white;
+}
+
+.btnDelete {
+  border: 1px solid #dc3545;
+  color: #dc3545;
+}
+
+.btnDelete:hover {
+  background-color: #dc3545;
+  color: white;
+}
+
+/* Modal */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  padding: 15px;
+}
+
+.modalContent {
+  background-color: white;
+  padding: 25px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.formLabel {
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: #555;
+}
+
+.modalInput {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+  font-size: 1rem;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btnSave {
+  padding: 12px 20px;
+  background-color: #aa2c2c;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  flex: 1;
+}
+
+.btnCancel {
+  padding: 12px 20px;
+  background-color: #eee;
+  color: #333;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  flex: 1;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.pageBtn {
+  padding: 10px 20px;
+  background-color: #aa2c2c;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  width: 100%;
+}
+
+.pageBtnDisabled {
+  background-color: #ccc;
+  color: #666;
+  cursor: not-allowed;
+}
+
+.pageIndicator {
+  font-weight: bold;
+  color: #555;
+}
+
+/* Hide table by default on mobile/tablet */
+.desktopTable {
+  display: none;
+}
+
+/* Desktop Styles */
+@media (min-width: 768px) {
+  .periodosCard {
+    padding: 24px;
+  }
+
+  .periodosHeader {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .periodosTitle {
+    font-size: 1.8rem;
+  }
+
+  .btnNewPeriodo {
+    width: auto;
+  }
+
+  .pagination {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .pageBtn {
+    width: auto;
+  }
+}
+
+/* Desktop Table View: 1024px+ */
+@media (min-width: 1024px) {
+  .periodosList {
+    display: none; /* Hide cards */
+  }
+
+  .desktopTable {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+
+  .tableHeader {
+    text-align: left;
+    border-bottom: 2px solid #f0f0f0;
+  }
+
+  .th {
+    padding: 12px;
+    color: #666;
+    font-weight: bold;
+  }
+
+  .td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .tableRow:hover {
+    background-color: #fcfcfc;
+  }
+
+  .actionBtn {
+    flex: none;
+    padding: 6px 10px;
+  }
+}
+
+.loaderContainer {
+  text-align: center;
+  padding: 40px;
+}
+
+.loadingSpinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #aa2c2c;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

@@ -8,10 +8,14 @@ import {
   Calendar, 
   FileText, 
   LogOut,
+  Menu,
+  X,
   Settings
 } from "lucide-react";
+import "./AdminDashboard.css";
 
 const AdminPanel = () => {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
     document.title = "Punto de Partida - Panel de Administrador";
@@ -28,89 +32,90 @@ const AdminPanel = () => {
     navigate("/login");
   };
 
-  return (
-      <div style={styles.adminContainer}>
+  const toggleSidebar = () => {
+    setIsSidebarOpen(!isSidebarOpen);
+  };
 
-        <div style={styles.sidebar}>
-          <h1 style={styles.sidebarTitle}>{ adminData?.nombre_usuario || 'Admin sin nombre' }</h1>
-          <NavLink
-            style={({ isActive }) => ({
-              ...styles.sidebarButton,
-              ...(isActive && styles.sidebarButtonActive),
-            })}
-            className={'adminNavLink'}
-            to={''}
-            end
-          >
-            <Home size={18} style={styles.navIcon} /> Inicio
-          </NavLink>
-          <NavLink
-            style={({ isActive }) => ({
-              ...styles.sidebarButton,
-              ...(isActive && styles.sidebarButtonActive),
-            })}
-            className={'adminNavLink'}
-            to={'alumnos'}
-          >
-            <Users size={18} style={styles.navIcon} /> Alumnos
-          </NavLink>
-          <NavLink
-            style={({ isActive }) => ({
-              ...styles.sidebarButton,
-              ...(isActive && styles.sidebarButtonActive),
-            })}
-            className={'adminNavLink'}
-            to={'grupos'}
-          >
-            <BookOpen size={18} style={styles.navIcon} /> Grupos
-          </NavLink>
-          <NavLink
-            style={({ isActive }) => ({
-              ...styles.sidebarButton,
-              ...(isActive && styles.sidebarButtonActive),
-            })}
-            className={'adminNavLink'}
-            to={'pagos'}
-          >
-            <CreditCard size={18} style={styles.navIcon} /> Pagos
-          </NavLink>
-          <NavLink
-              style={({ isActive }) => ({
-                ...styles.sidebarButton,
-                ...(isActive && styles.sidebarButtonActive),
-              })}
-              className={'adminNavLink'}
-              to={'periodos-pago'}
-          >
-            <Calendar size={18} style={styles.navIcon} /> Periodos pago
-          </NavLink>
-          <NavLink
-            style={({ isActive }) => ({
-              ...styles.sidebarButton,
-              ...(isActive && styles.sidebarButtonActive),
-            })}
-            className={'adminNavLink'}
-            to={'facturacion'}
-          >
-            <FileText size={18} style={styles.navIcon} /> Facturación
-          </NavLink>
-          <NavLink
-              style={({ isActive }) => ({
-                ...styles.sidebarButton,
-                ...(isActive && styles.sidebarButtonActive),
-              })}
-              className={'adminNavLink'}
-              to={'configuracion'}
-          >
-            <Settings size={18} style={styles.navIcon} /> Configuración
-          </NavLink>
-          <button onClick={handleLogout} style={styles.logoutBtn}>
-            <LogOut size={18} style={styles.navIcon} /> Cerrar Sesión
+  const closeSidebar = () => {
+    setIsSidebarOpen(false);
+  };
+
+  return (
+      <div className="adminContainer">
+        {/* Mobile Header */}
+        <div className="mobileHeader">
+          <button className="menuToggle" onClick={toggleSidebar}>
+            {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+          <span className="mobileHeaderTitle">Admin Panel</span>
+        </div>
+
+        {/* Sidebar */}
+        <div className={`sidebar ${isSidebarOpen ? "open" : ""}`}>
+          <h1 className="sidebarTitle">{ adminData?.nombre_usuario || 'Admin sin nombre' }</h1>
+          <nav className="sidebarNav">
+            <NavLink
+              className="adminNavLink"
+              to={''}
+              end
+              onClick={closeSidebar}
+            >
+              <Home size={18} className="navIcon" /> Inicio
+            </NavLink>
+            <NavLink
+              className="adminNavLink"
+              to={'alumnos'}
+              onClick={closeSidebar}
+            >
+              <Users size={18} className="navIcon" /> Alumnos
+            </NavLink>
+            <NavLink
+              className="adminNavLink"
+              to={'grupos'}
+              onClick={closeSidebar}
+            >
+              <BookOpen size={18} className="navIcon" /> Grupos
+            </NavLink>
+            <NavLink
+              className="adminNavLink"
+              to={'pagos'}
+              onClick={closeSidebar}
+            >
+              <CreditCard size={18} className="navIcon" /> Pagos
+            </NavLink>
+            <NavLink
+                className="adminNavLink"
+                to={'periodos-pago'}
+                onClick={closeSidebar}
+            >
+              <Calendar size={18} className="navIcon" /> Periodos pago
+            </NavLink>
+            <NavLink
+              className="adminNavLink"
+              to={'facturacion'}
+              onClick={closeSidebar}
+            >
+              <FileText size={18} className="navIcon" /> Facturación
+            </NavLink>
+              <NavLink
+                className="adminNavLink"
+                to={'configuracion'}
+                onClick={closeSidebar}
+              >
+                  <Settings size={18} className="navIcon" /> Configuracion
+              </NavLink>
+          </nav>
+
+          <button onClick={handleLogout} className="logoutBtn">
+            <LogOut size={18} className="navIcon" /> Cerrar Sesión
           </button>
         </div>
 
-        <div style={styles.content}>
-          <h1 style={styles.mainTitle}>Panel de Administrador</h1>
+        {/* Overlay for mobile when sidebar is open */}
+        {isSidebarOpen && <div className="sidebarOverlay" onClick={closeSidebar}></div>}
+
+        <div className="content">
+          <h1 className="mainTitle">Panel de Administrador</h1>
 
           <Outlet />
 
