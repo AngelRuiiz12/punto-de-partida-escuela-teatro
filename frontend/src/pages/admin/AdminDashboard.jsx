@@ -9,7 +9,8 @@ import {
   FileText, 
   LogOut,
   Menu,
-  X
+  X,
+  Settings
 } from "lucide-react";
 import "./AdminDashboard.css";
 
@@ -96,8 +97,15 @@ const AdminPanel = () => {
             >
               <FileText size={18} className="navIcon" /> Facturación
             </NavLink>
+              <NavLink
+                className="adminNavLink"
+                to={'configuracion'}
+                onClick={closeSidebar}
+              >
+                  <Settings size={18} className="navIcon" /> Configuracion
+              </NavLink>
           </nav>
-          
+
           <button onClick={handleLogout} className="logoutBtn">
             <LogOut size={18} className="navIcon" /> Cerrar Sesión
           </button>
@@ -114,6 +122,105 @@ const AdminPanel = () => {
         </div>
       </div>
   );
+};
+
+// STYLES OBJECT
+const styles = {
+  adminContainer: {
+    display: 'flex',
+    height: '100vh',
+    fontFamily: 'Arial, sans-serif',
+    backgroundColor: '#f2f2f2',
+    overflow: 'hidden',
+  },
+  sidebar: {
+    width: '250px',
+    backgroundColor: '#aa2c2c',
+    color: 'white',
+    padding: '20px',
+    display: 'flex',
+    flexDirection: 'column',
+    height: '100vh',
+    position: 'sticky',
+    top: 0,
+    boxSizing: 'border-box',
+  },
+  sidebarTitle: {
+    fontSize: '1.2rem',
+    marginBottom: '30px',
+    textAlign: 'center',
+  },
+  sidebarButton: {
+    backgroundColor: 'transparent',
+    textDecoration: 'none',
+    color: 'white',
+    textAlign: 'left',
+    padding: '12px',
+    marginTop: '10px',
+    border: '1px solid rgba(255,255,255,0.2)',
+    borderRadius: '6px',
+    cursor: 'pointer',
+    transition: '0.3s',
+    display: 'flex',
+    alignItems: 'center',
+  },
+  sidebarButtonActive: {
+    backgroundColor: "rgba(255, 255, 255, 0.25)",
+    fontWeight: "700",
+    boxShadow: "inset 0 2px 4px rgba(0, 0, 0, 0.1)",
+  },
+  content: {
+    flexGrow: 1,
+    padding: '40px',
+    overflowY: 'auto',
+  },
+  mainTitle: {
+    marginTop: 0,
+    color: '#333',
+  },
+  card: {
+    backgroundColor: 'white',
+    padding: '20px',
+    borderRadius: '12px',
+    boxShadow: '0 0 10px rgba(0,0,0,0.1)',
+  },
+  input: {
+    width: '100%',
+    padding: '10px',
+    margin: '10px 0',
+    borderRadius: '6px',
+    border: '1px solid #ccc',
+    boxSizing: 'border-box', // Crucial for layout
+  },
+  buttonGroup: {
+    display: 'flex',
+    gap: '10px',
+  },
+  actionButton: {
+    padding: '10px 15px',
+    backgroundColor: '#aa2c2c',
+    color: 'white',
+    border: 'none',
+    borderRadius: '6px',
+    cursor: 'pointer',
+  },
+  logoutBtn: {
+    background: "#e74c3c",
+    color: "white",
+    border: "none",
+    padding: "12px",
+    borderRadius: "8px",
+    cursor: "pointer",
+    fontWeight: "bold",
+    marginTop: 'auto',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  navIcon: {
+    marginRight: '10px',
+    verticalAlign: 'middle',
+  }
 };
 
 export default AdminPanel;

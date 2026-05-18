@@ -12,6 +12,7 @@ import PerfilSeccion from "./components/PerfilSeccion.jsx";
 import PagosRealizadosSeccion from "./components/PagosRealizadosSeccion.jsx";
 import NuevoPagoSeccion from "./components/NuevoPagoSeccion.jsx";
 import PeriodosPagoSeccion from "./components/PeriodosPagoSeccion.jsx";
+import ConfiguracionAdminSeccion from "./components/ConfiguracionAdminSeccion.jsx";
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
             <Route path="pagos" element={<PagosSeccion />} />
             <Route path="facturacion" element={<FacturacionSeccion />} />
             <Route path="periodos-pago" element={<PeriodosPagoSeccion />} />
+            <Route path="configuracion" element={<ConfiguracionAdminSeccion />} />
         </Route>
         <Route path="/alumno/dashboard" element={<AlumnoDashboard />}>
             <Route path="" element={<InicioSeccion />} />
