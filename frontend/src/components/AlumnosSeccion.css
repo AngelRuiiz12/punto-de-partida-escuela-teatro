@@ -1,0 +1,295 @@
+.alumnosCard {
+  background-color: white;
+  padding: 15px; /* Reduced for mobile */
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+.alumnosTitle {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 1.5rem;
+}
+
+/* Filters Row */
+.filtersRow {
+  display: flex;
+  flex-direction: column; /* Stack by default on mobile */
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.nameFilter {
+  padding: 0.8rem;
+  width: 100%; /* Full width on mobile */
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.filtersBox {
+  padding: 0.8rem;
+  width: 100%; /* Full width on mobile */
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  cursor: pointer;
+  backgroundColor: white;
+  box-sizing: border-box;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Alumnos List */
+.alumnosList {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 10px 0;
+  gap: 12px;
+  min-height: 200px;
+}
+
+.alumnoEntry {
+  display: flex;
+  flex-direction: column; /* Stack info and buttons on mobile */
+  gap: 15px;
+  padding: 15px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+}
+
+.alumnoInfo {
+  flex: 1;
+}
+
+.alumnoInfo p {
+  margin: 4px 0;
+}
+
+.actionButtons {
+  display: flex;
+  flex-wrap: wrap; /* Wrap buttons if they don't fit */
+  gap: 8px;
+  width: 100%;
+}
+
+.btnAction {
+  flex: 1; /* Buttons take equal space on mobile */
+  min-width: 100px;
+  padding: 10px 8px;
+  background-color: #aa2c2c;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Modals */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000; /* Above sidebar header */
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.modalContent {
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  width: 500px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+}
+
+.closeBtn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modalInput, .modalSelect {
+  padding: 10px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.btnSave {
+  padding: 12px;
+  background-color: #aa2c2c;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  flex-direction: column; /* Stack controls on very small screens */
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.pageNumbers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.pageBtn {
+  padding: 8px 16px;
+  background: #aa2c2c;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  width: 100%; /* Full width on mobile pagination */
+}
+
+.pageBtnDisabled {
+  padding: 8px 16px;
+  background: #ccc;
+  color: #666;
+  border: none;
+  border-radius: 6px;
+  cursor: not-allowed;
+  width: 100%;
+}
+
+.pageNumber {
+  padding: 8px 12px;
+  background: #f0f0f0;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pageNumberActive {
+  padding: 8px 12px;
+  background: #aa2c2c;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+/* Tablet/Desktop adjustments */
+@media (min-width: 768px) {
+  .alumnosCard {
+    padding: 20px;
+  }
+
+  .alumnosTitle {
+    font-size: 1.8rem;
+  }
+
+  /* Keep filters stacked but a bit more organized on tablet */
+  .filtersRow {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .nameFilter {
+    flex: 1;
+    min-width: 250px;
+  }
+
+  .filtersBox {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  /* Keep alumnoEntry as cards on tablets to avoid overflow */
+  .alumnoEntry {
+    flex-direction: column;
+  }
+
+  .actionButtons {
+    width: 100%;
+  }
+
+  .pagination {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .pageBtn, .pageBtnDisabled {
+    width: auto;
+  }
+}
+
+/* Large Desktop: Switch to horizontal layout for rows */
+@media (min-width: 1024px) {
+  .filtersRow {
+    flex-wrap: nowrap;
+  }
+
+  .nameFilter {
+    width: 18rem;
+    flex: none;
+  }
+
+  .filtersBox {
+    width: auto;
+    flex: none;
+  }
+
+  .alumnoEntry {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .actionButtons {
+    width: auto;
+    flex-wrap: nowrap;
+  }
+
+  .btnAction {
+    flex: none;
+    padding: 8px 12px;
+  }
+}
