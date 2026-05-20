@@ -86,6 +86,7 @@ Route::middleware(['auth:sanctum', 'ability:admin'])->group(function () {
 
     Route::group(['prefix' => 'config'], function () {
 
+        Route::get('/curso-actual', [ConfiguracionController::class, 'consultarCursoActual']);
         Route::post('/curso-actual', [ConfiguracionController::class, 'establecerCursoActual']);
     });
 

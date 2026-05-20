@@ -40,4 +40,21 @@ class ConfiguracionController extends Controller
         ]);
 
     }
+
+    public function consultarCursoActual() {
+
+        $propiedad = PropiedadConfiguracion::where('nombre_propiedad', 'curso_actual')->first();
+
+        if (!$propiedad) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No hay curso actual especificado.'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'curso' => $propiedad->valor_propiedad
+        ]);
+    }
 }
