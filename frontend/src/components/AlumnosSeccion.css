@@ -1,8 +1,8 @@
 .alumnosCard {
   background-color: white;
-  padding: 15px; /* Reduced for mobile */
+  padding: 15px;
   border-radius: 12px;
-  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 
 .alumnosTitle {
@@ -14,7 +14,7 @@
 /* Filters Row */
 .filtersRow {
   display: flex;
-  flex-direction: column; /* Stack by default on mobile */
+  flex-direction: column;
   gap: 12px;
   width: 100%;
   margin-bottom: 20px;
@@ -22,7 +22,7 @@
 
 .nameFilter {
   padding: 0.8rem;
-  width: 100%; /* Full width on mobile */
+  width: 100%;
   border: 1px solid #ccc;
   border-radius: 8px;
   box-sizing: border-box;
@@ -30,11 +30,11 @@
 
 .filtersBox {
   padding: 0.8rem;
-  width: 100%; /* Full width on mobile */
+  width: 100%;
   border: 1px solid #ccc;
   border-radius: 8px;
   cursor: pointer;
-  backgroundColor: white;
+  background-color: white;
   box-sizing: border-box;
 }
 
@@ -59,7 +59,7 @@
 
 .alumnoEntry {
   display: flex;
-  flex-direction: column; /* Stack info and buttons on mobile */
+  flex-direction: column;
   gap: 15px;
   padding: 15px;
   border: 1px solid #eee;
@@ -77,13 +77,13 @@
 
 .actionButtons {
   display: flex;
-  flex-wrap: wrap; /* Wrap buttons if they don't fit */
+  flex-wrap: wrap;
   gap: 8px;
   width: 100%;
 }
 
 .btnAction {
-  flex: 1; /* Buttons take equal space on mobile */
+  flex: 1;
   min-width: 100px;
   padding: 10px 8px;
   background-color: #aa2c2c;
@@ -95,18 +95,18 @@
   text-align: center;
 }
 
-/* Modals */
+/* Modales */
 .modalOverlay {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0,0,0,0.5);
+  background-color: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 2000; /* Above sidebar header */
+  z-index: 2000; 
   padding: 10px;
   box-sizing: border-box;
 }
@@ -144,7 +144,8 @@
   gap: 12px;
 }
 
-.modalInput, .modalSelect {
+.modalInput,
+.modalSelect {
   padding: 10px;
   border-radius: 4px;
   border: 1px solid #ccc;
@@ -165,7 +166,7 @@
 /* Pagination */
 .pagination {
   display: flex;
-  flex-direction: column; /* Stack controls on very small screens */
+  flex-direction: column;
   align-items: center;
   gap: 15px;
   margin-top: 20px;
@@ -186,7 +187,7 @@
   border-radius: 6px;
   cursor: pointer;
   font-weight: bold;
-  width: 100%; /* Full width on mobile pagination */
+  width: 100%;
 }
 
 .pageBtnDisabled {
@@ -216,7 +217,7 @@
   font-weight: bold;
 }
 
-/* Tablet/Desktop adjustments */
+/* Ajustes para Tablet/Desktop */
 @media (min-width: 768px) {
   .alumnosCard {
     padding: 20px;
@@ -226,7 +227,6 @@
     font-size: 1.8rem;
   }
 
-  /* Keep filters stacked but a bit more organized on tablet */
   .filtersRow {
     flex-direction: row;
     flex-wrap: wrap;
@@ -242,7 +242,6 @@
     min-width: 200px;
   }
 
-  /* Keep alumnoEntry as cards on tablets to avoid overflow */
   .alumnoEntry {
     flex-direction: column;
   }
@@ -256,12 +255,13 @@
     justify-content: center;
   }
 
-  .pageBtn, .pageBtnDisabled {
+  .pageBtn,
+  .pageBtnDisabled {
     width: auto;
   }
 }
 
-/* Large Desktop: Switch to horizontal layout for rows */
+/* Ajustes para pantallas de Desktop */
 @media (min-width: 1024px) {
   .filtersRow {
     flex-wrap: nowrap;
