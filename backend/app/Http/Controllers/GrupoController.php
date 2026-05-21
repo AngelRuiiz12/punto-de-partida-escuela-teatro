@@ -6,6 +6,7 @@ use App\Http\Requests\CrearNuevoCursoAcademicoRequest;
 use App\Http\Resources\GrupoResource;
 use App\Models\Grupo;
 use App\Http\Requests\CreateGrupoRequest;
+use App\Models\PropiedadConfiguracion;
 use Illuminate\Http\JsonResponse;
 
 class GrupoController extends Controller
@@ -25,9 +26,17 @@ class GrupoController extends Controller
             $q->whereRaw('unaccent(nivel) ilike unaccent(?)', ["%" . $nivel . "%"]);
         });
 
+        // Filtrar por curso si está especificado en la petición.
         $query->when($request->curso, function ($q, $curso) {
             $q->where('curso', $curso);
         });
+
+        $cursoActual = PropiedadConfiguracion::where('nombre_propiedad', 'curso_actual')->first();
+
+        // En caso de que no se indique curso para filtrar, pero si hay uno presente en las configuraciones, úsalo.
+        if ($cursoActual && !$request->curso) {
+            $query->where('curso', $cursoActual->valor_propiedad);
+        }
 
         $grupos = $query->paginate($request->input('per_page', 10));
 

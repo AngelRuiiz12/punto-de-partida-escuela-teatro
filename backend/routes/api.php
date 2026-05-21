@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ConfiguracionController;
 use App\Http\Controllers\GrupoController;
 use App\Http\Controllers\PeriodoPagoController;
 use Illuminate\Support\Facades\Route;
@@ -82,6 +83,12 @@ Route::middleware(['auth:sanctum', 'ability:admin'])->group(function () {
 
     // Ruta para cambiar estado (PENDIENTE, VALIDADO, RECHAZADO) de los pagos.
     Route::post('/pagos/cambiar-estado', [PagoController::class, 'cambiarEstadoPago']);
+
+    Route::group(['prefix' => 'config'], function () {
+
+        Route::get('/curso-actual', [ConfiguracionController::class, 'consultarCursoActual']);
+        Route::post('/curso-actual', [ConfiguracionController::class, 'establecerCursoActual']);
+    });
 
     Route::get('/admintest', function () {
         return response()->json([

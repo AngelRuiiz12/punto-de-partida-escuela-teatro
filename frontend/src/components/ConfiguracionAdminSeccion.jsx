@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import CrearNuevoCursoComponent from "./CrearNuevoCursoComponent.jsx";
+import EstablecerCursoActualComponent from "./EstablecerCursoActualComponent.jsx";
 
 const ConfiguracionAdminSeccion = () => {
     // La visibilidad de cada "sección" (componente escondido).
     const [isNuevoCursoOpen, setIsNuevoCursoOpen] = useState(false);
+    const [isEstablecerCursoActualOpen, setIsEstablecerCursoActualOpen] = useState(false);
 
     return (
         <div style={styles.card}>
@@ -33,6 +35,32 @@ const ConfiguracionAdminSeccion = () => {
                     </div>
                 )}
             </div>
+
+            <div style={styles.accordionItem}>
+                <button
+                    style={{
+                        ...styles.accordionHeader,
+                        borderBottom: isEstablecerCursoActualOpen ? '1px solid #eee' : 'none',
+                        borderRadius: isEstablecerCursoActualOpen ? '8px 8px 0 0' : '8px'
+                    }}
+                    onClick={() => setIsEstablecerCursoActualOpen(!isEstablecerCursoActualOpen)}
+                >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ fontSize: '1.2rem', color: '#aa2c2c' }}>
+                            {isEstablecerCursoActualOpen ? '▼' : '▶'}
+                        </span>
+                        <span style={{ fontWeight: '600' }}>Establecer curso actual</span>
+                    </div>
+                    {/*<span style={styles.badgeHint}>Herramienta de clonación</span> */}
+                </button>
+
+                {isEstablecerCursoActualOpen && (
+                    <div style={styles.accordionContent}>
+                        <EstablecerCursoActualComponent />
+                    </div>
+                )}
+            </div>
+
         </div>
     );
 }
