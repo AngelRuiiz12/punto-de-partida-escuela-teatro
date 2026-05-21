@@ -77,6 +77,7 @@ const PerfilSeccion = () => {
   const [success, setSuccess] = useState("");
   const [passwordForm, setPasswordForm] = useState(initialPasswordForm);
   const [paymentForm, setPaymentForm] = useState(initialPaymentForm);
+  const [activeTab, setActiveTab] = useState("datos");
 
   useEffect(() => {
     const loadPerfil = async () => {
@@ -150,6 +151,12 @@ const PerfilSeccion = () => {
       : hasPaymentData
         ? "Falta certificado"
         : "Pendiente";
+  const tabItems = [
+    { id: "datos", label: "Datos personales" },
+    { id: "pagos", label: "Historial de pagos" },
+    { id: "academica", label: "Informacion academica" },
+    { id: "documentacion", label: "Documentacion" },
+  ];
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -342,9 +349,28 @@ const PerfilSeccion = () => {
         </section>
       )}
 
-      <div style={styles.profileColumns}>
-        <div style={styles.columnStack}>
-        <section style={styles.card}>
+      <section style={styles.tabsShell}>
+        <div style={styles.tabsNav} role="tablist" aria-label="Ficha del alumno">
+          {tabItems.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              style={{
+                ...styles.tabButton,
+                ...(activeTab === tab.id ? styles.tabButtonActive : {}),
+              }}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div style={styles.tabPanel}>
+        {activeTab === "datos" && (
+        <section style={styles.tabCard}>
           <div style={styles.header}>
             <div>
               <h3 style={styles.cardTitle}>Datos personales</h3>
@@ -483,8 +509,10 @@ const PerfilSeccion = () => {
             </button>
           </form>
         </section>
+        )}
 
-        <section style={styles.card}>
+        {activeTab === "pagos" && (
+        <section style={styles.tabCard}>
           <div style={styles.header}>
             <div>
               <h3 style={styles.cardTitle}>Historial de pagos</h3>
@@ -537,10 +565,10 @@ const PerfilSeccion = () => {
             </table>
           </div>
         </section>
-        </div>
+        )}
 
-        <div style={styles.columnStack}>
-        <section style={styles.card}>
+        {activeTab === "academica" && (
+        <section style={styles.tabCard}>
           <div style={styles.header}>
             <div>
               <h3 style={styles.cardTitle}>Información académica</h3>
@@ -585,8 +613,10 @@ const PerfilSeccion = () => {
             </div>
           )}
         </section>
+        )}
 
-        <section style={styles.card}>
+        {activeTab === "documentacion" && (
+        <section style={styles.tabCard}>
           <div style={styles.header}>
             <div>
               <h3 style={styles.cardTitle}>Documentación</h3>
@@ -698,8 +728,9 @@ const PerfilSeccion = () => {
             </p>
           </div>
         </section>
-      </div>
-      </div>
+        )}
+        </div>
+      </section>
     </div>
   );
 };
@@ -829,16 +860,45 @@ const styles = {
     marginTop: "10px",
     lineHeight: "1.35",
   },
-  profileColumns: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-    gap: "20px",
-    alignItems: "start",
+  tabsShell: {
+    background: "white",
+    borderRadius: "12px",
+    boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
+    border: "1px solid #edf0f5",
+    overflow: "hidden",
+    marginTop: "-4px",
   },
-  columnStack: {
+  tabsNav: {
     display: "flex",
-    flexDirection: "column",
-    gap: "20px",
+    gap: "6px",
+    padding: "12px 12px 0",
+    backgroundColor: "#f8f9fc",
+    borderBottom: "1px solid #edf0f5",
+    overflowX: "auto",
+  },
+  tabButton: {
+    minHeight: "44px",
+    padding: "10px 14px",
+    border: "1px solid transparent",
+    borderBottom: "none",
+    borderRadius: "8px 8px 0 0",
+    backgroundColor: "transparent",
+    color: "#4b5563",
+    cursor: "pointer",
+    fontWeight: "800",
+    whiteSpace: "nowrap",
+  },
+  tabButtonActive: {
+    backgroundColor: "white",
+    color: "#aa2c2c",
+    borderColor: "#edf0f5",
+    boxShadow: "0 -1px 0 white inset",
+  },
+  tabPanel: {
+    padding: "24px",
+  },
+  tabCard: {
+    background: "white",
   },
   card: {
     background: "white",
