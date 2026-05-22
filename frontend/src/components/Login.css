@@ -1,0 +1,258 @@
+/* Variables de colores */
+:root {
+  --bg-color: #f4f7f6;
+  --white: #ffffff;
+  --text-dark: #2d3436;
+  --text-light: #636e72;
+  --admin-action: #3498db;
+  --admin-action-hover: #2980b9;
+  --alumno-action: #1abc9c;
+  --alumno-action-hover: #16a085;
+  --border-color: #dfe6e9;
+  --error-color: #d63031;
+  --gradient-start: #fab9b9;
+  --gradient-end: #b65b5b;
+}
+
+.loginPageWrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: var(--bg-color);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  padding: 20px;
+}
+
+.loginContainer {
+  display: flex;
+  flex-direction: column; /* Vertical en móvil */
+  width: 100%;
+  max-width: 450px;
+  background-color: var(--white);
+  border-radius: 24px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* Panel Izquierdo (Marca) */
+.leftPanel {
+  background: linear-gradient(
+    135deg,
+    var(--gradient-start) 0%,
+    var(--gradient-end) 100%
+  );
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+}
+
+.logoImg {
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  margin-bottom: 15px;
+  filter: drop-shadow(2px 4px 8px rgba(0, 0, 0, 0.2));
+}
+
+.loginSubtitle {
+  font-size: 1rem;
+  opacity: 0.9;
+  text-align: center;
+}
+
+/* Panel Derecho (Formulario) */
+.formPanel {
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.loginForm {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.formTitle {
+  margin: 0;
+  color: var(--text-dark);
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 5px;
+}
+
+/* Selector de Rol */
+.roleSelector {
+  display: flex;
+  background: #f1f1f1;
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 5px;
+}
+
+.roleTab {
+  flex: 1;
+  padding: 12px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  color: var(--text-light);
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+}
+
+.roleTab.active-admin {
+  background: var(--white);
+  color: var(--admin-action);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.roleTab.active-alumno {
+  background: var(--white);
+  color: var(--alumno-action);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* Mensaje de error */
+.loginError {
+  color: var(--error-color);
+  font-size: 0.9rem;
+  text-align: center;
+  background-color: #fff0f0;
+  padding: 10px;
+  border-radius: 8px;
+  border-left: 4px solid var(--error-color);
+  margin-bottom: 5px;
+}
+
+/* Inputs */
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inputLabel {
+  font-size: 0.85rem;
+  color: var(--text-dark);
+  font-weight: 600;
+  padding-left: 4px;
+}
+
+.loginInput {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-color);
+  background-color: #fafafa;
+  font-size: 1rem;
+  color: var(--text-dark);
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.loginInput:focus {
+  border-color: var(--admin-action);
+  background-color: var(--white);
+  box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+}
+
+/* Botones de Acción */
+.submitBtn {
+  padding: 16px;
+  border-radius: 12px;
+  border: none;
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 5px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.submitBtn.admin {
+  background-color: var(--admin-action);
+  box-shadow: 0 8px 15px rgba(52, 152, 219, 0.2);
+}
+
+.submitBtn.admin:hover {
+  background-color: var(--admin-action-hover);
+  transform: translateY(-1px);
+}
+
+.submitBtn.alumno {
+  background-color: var(--alumno-action);
+  box-shadow: 0 8px 15px rgba(26, 188, 156, 0.2);
+}
+
+.submitBtn.alumno:hover {
+  background-color: var(--alumno-action-hover);
+  transform: translateY(-1px);
+}
+
+.loginFooterText {
+  color: var(--text-light);
+  font-size: 0.8rem;
+  text-align: center;
+  margin-top: 10px;
+  line-height: 1.4;
+}
+
+/* Media Queries para Tablets y Desktop */
+
+@media (min-width: 768px) {
+  .loginContainer {
+    flex-direction: row; /* Horizontal en pantallas más grandes */
+    max-width: 850px;
+    height: 580px;
+  }
+
+  .leftPanel {
+    flex: 1;
+    padding: 60px 40px;
+  }
+
+  .logoImg {
+    max-width: 240px;
+    margin-bottom: 25px;
+  }
+
+  .loginSubtitle {
+    font-size: 1.15rem;
+  }
+
+  .formPanel {
+    flex: 1.2;
+    padding: 50px 60px;
+    justify-content: center;
+  }
+
+  .formTitle {
+    font-size: 1.9rem;
+    text-align: left;
+  }
+
+  .roleSelector {
+    margin-bottom: 10px;
+  }
+
+  .loginFooterText {
+    margin-top: 20px;
+  }
+}
+
+.roleTab:hover:not(.active-admin):not(.active-alumno) {
+  background: rgba(0, 0, 0, 0.03);
+  color: var(--text-dark);
+}
