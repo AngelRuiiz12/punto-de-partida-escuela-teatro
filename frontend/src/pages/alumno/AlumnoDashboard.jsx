@@ -6,13 +6,17 @@ import {
   User, 
   CreditCard, 
   PlusCircle, 
-  LogOut 
+  LogOut,
+  Menu,
+  X
 } from "lucide-react";
+import "./AlumnoDashboard.css";
 
 const AlumnoDashboard = () => {
   const [alumnoData, setAlumnoData] = useState(null);
   const [grupos, setGrupos] = useState([]);
   const [pagos, setPagos] = useState([]);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -49,137 +53,82 @@ const AlumnoDashboard = () => {
     navigate("/login");
   };
 
+  const toggleSidebar = () => {
+    setIsSidebarOpen(!isSidebarOpen);
+  };
+
+  const closeSidebar = () => {
+    setIsSidebarOpen(false);
+  };
+
   return (
-    <div style={styles.container}>
+    <div className="alumnoContainer">
+      {/* Mobile Header */}
+      <div className="mobileHeader">
+        <button className="menuToggle" onClick={toggleSidebar}>
+          {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+        <span className="mobileHeaderTitle">Panel de Alumno</span>
+      </div>
+
       {/* SIDEBAR */}
-      <div style={styles.sidebar}>
-        <h2 style={styles.sidebarTitle}>
-          {alumnoData?.nombre || "Usuario sin nombre"}
+      <div className={`sidebar ${isSidebarOpen ? "open" : ""}`}>
+        <h2 className="sidebarTitle">
+          {alumnoData?.nombre || "Usuario"}
         </h2>
-        <NavLink
-          to=""
-          end
-          style={({ isActive }) => ({
-            ...styles.sidebarButton,
-            ...(isActive && styles.sidebarButtonActive),
-          })}
-        >
-          <Home size={18} style={styles.navIcon} /> Inicio
-        </NavLink>
-        <NavLink
-          to="perfil"
-          end
-          style={({ isActive }) => ({
-            ...styles.sidebarButton,
-            ...(isActive && styles.sidebarButtonActive),
-          })}
-        >
-          <User size={18} style={styles.navIcon} /> Ver perfil
-        </NavLink>
-        <NavLink
-          to="realizados"
-          end
-          style={({ isActive }) => ({
-            ...styles.sidebarButton,
-            ...(isActive && styles.sidebarButtonActive),
-          })}
-        >
-          <CreditCard size={18} style={styles.navIcon} /> Pagos realizados
-        </NavLink>
-        <NavLink
-          to="nuevo"
-          end
-          style={({ isActive }) => ({
-            ...styles.sidebarButton,
-            ...(isActive && styles.sidebarButtonActive),
-          })}
-        >
-          <PlusCircle size={18} style={styles.navIcon} /> Nuevo pago
-        </NavLink>
-        <button onClick={handleLogout} style={styles.logoutBtn}>
-          <LogOut size={18} style={styles.navIcon} /> Cerrar Sesión
+        <nav className="sidebarNav">
+          <NavLink
+            to=""
+            end
+            className="alumnoNavLink"
+            onClick={closeSidebar}
+          >
+            <Home size={18} className="navIcon" /> Inicio
+          </NavLink>
+          <NavLink
+            to="perfil"
+            end
+            className="alumnoNavLink"
+            onClick={closeSidebar}
+          >
+            <User size={18} className="navIcon" /> Ver perfil
+          </NavLink>
+          <NavLink
+            to="realizados"
+            end
+            className="alumnoNavLink"
+            onClick={closeSidebar}
+          >
+            <CreditCard size={18} className="navIcon" /> Pagos realizados
+          </NavLink>
+          <NavLink
+            to="nuevo"
+            end
+            className="alumnoNavLink"
+            onClick={closeSidebar}
+          >
+            <PlusCircle size={18} className="navIcon" /> Nuevo pago
+          </NavLink>
+        </nav>
+        <button onClick={handleLogout} className="logoutBtn">
+          <LogOut size={18} className="navIcon" /> Cerrar Sesión
         </button>
       </div>
 
+      {/* Overlay for mobile when sidebar is open */}
+      {isSidebarOpen && <div className="sidebarOverlay" onClick={closeSidebar}></div>}
+
       {/* CONTENIDO */}
-      <div style={styles.content}>
-        <h1>
+      <div className="content">
+        <h1 className="mainTitle">
           Bienvenido{" "}
-          {alumnoData?.nombre + " " + alumnoData?.apellidos ||
-            "Usuario sin nombre"}
+          {alumnoData?.nombre + " " + (alumnoData?.apellidos || "") ||
+            "Usuario"}
         </h1>
         <Outlet context={{ alumnoData, setAlumnoData, grupos, pagos }} />
       </div>
     </div>
   );
-};
-
-const styles = {
-  container: {
-    display: "flex",
-    height: "100vh",
-    fontFamily: "Arial, sans-serif",
-    backgroundColor: "#f2f2f2",
-    overflow: "hidden",
-  },
-  sidebar: {
-    width: "250px",
-    backgroundColor: "#aa2c2c",
-    color: "white",
-    padding: "20px",
-    display: "flex",
-    flexDirection: "column",
-    height: "100vh",
-    position: "sticky",
-    top: 0,
-    boxSizing: "border-box",
-  },
-  sidebarTitle: {
-    fontSize: "1.2rem",
-    marginBottom: "30px",
-    textAlign: "center",
-  },
-  sidebarButton: {
-    backgroundColor: "transparent",
-    textDecoration: "none",
-    color: "white",
-    textAlign: "left",
-    padding: "12px",
-    marginTop: "10px",
-    border: "1px solid rgba(255,255,255,0.2)",
-    borderRadius: "6px",
-    cursor: "pointer",
-    transition: "0.3s",
-    display: "flex",
-    alignItems: "center",
-  },
-  sidebarButtonActive: {
-    backgroundColor: "rgba(255, 255, 255, 0.25)",
-    fontWeight: "700",
-    boxShadow: "inset 0 2px 4px rgba(0, 0, 0, 0.1)",
-  },
-  content: {
-    flexGrow: 1,
-    padding: "40px",
-    overflowY: "auto",
-  },
-  logoutBtn: {
-    background: "#e74c3c",
-    color: "white",
-    border: "none",
-    padding: "12px",
-    borderRadius: "8px",
-    cursor: "pointer",
-    fontWeight: "bold",
-    marginTop: "auto",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  navIcon: {
-    marginRight: "10px",
-    verticalAlign: "middle",
-  },
 };
 
 export default AlumnoDashboard;

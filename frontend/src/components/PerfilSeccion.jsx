@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import api from "../api/axios";
+import "./PerfilSeccion.css";
 
 const initialForm = {
   nombre: "",
@@ -44,20 +45,6 @@ const formatCurrency = (value) => {
 const formatDate = (value) => {
   if (!value) return "No disponible";
   return new Date(value).toLocaleDateString("es-ES");
-};
-
-const getPaymentStatusStyle = (estado) => {
-  const normalized = (estado || "").toUpperCase();
-
-  if (normalized === "VALIDADO" || normalized === "PAGADO") {
-    return styles.statusSuccess;
-  }
-
-  if (normalized === "RECHAZADO" || normalized === "ATRASADO") {
-    return styles.statusDanger;
-  }
-
-  return styles.statusWarning;
 };
 
 const PerfilSeccion = () => {
@@ -203,11 +190,7 @@ const PerfilSeccion = () => {
       localStorage.setItem("user_data", JSON.stringify(updatedAlumno));
       setSuccess("Datos actualizados correctamente.");
     } catch (err) {
-      if (err.response?.data?.message) {
-        setError(err.response.data.message);
-      } else {
-        setError("No se han podido guardar los cambios.");
-      }
+      setError(err.response?.data?.message || "No se han podido guardar los cambios.");
     } finally {
       setSaving(false);
     }
@@ -266,101 +249,85 @@ const PerfilSeccion = () => {
   };
 
   if (loading) {
-    return <div style={styles.card}>Cargando perfil...</div>;
+    return <div className="heroCard">Cargando perfil...</div>;
   }
 
   return (
-    <div style={styles.page}>
-      <section style={styles.heroCard}>
-        <div style={styles.profileHeader}>
-          <div style={styles.avatar} aria-hidden="true">
+    <div className="perfilPage">
+      <section className="heroCard">
+        <div className="profileHeader">
+          <div className="avatarCircle" aria-hidden="true">
             {initials}
           </div>
-          <div style={styles.profileInfo}>
-            <p style={styles.sectionLabel}>Ficha del alumno</p>
-            <h2 style={styles.title}>{fullName}</h2>
-            <div style={styles.profileMeta}>
-              <span style={styles.metaPill}>ID #{alumnoData?.id_alumno || "N/A"}</span>
-              <span style={styles.metaPill}>
+          <div className="profileInfo">
+            <p className="sectionLabel">Ficha del alumno</p>
+            <h2 className="perfilTitle">{fullName}</h2>
+            <div className="profileMeta">
+              <span className="metaPill">ID #{alumnoData?.id_alumno || "N/A"}</span>
+              <span className="metaPill">
                 {primaryGroup?.curso || primaryGroup?.nivel || "Sin curso asignado"}
               </span>
               <span
+                className="metaPill"
                 style={{
-                  ...styles.metaPill,
-                  ...(paymentState === "Al dia"
-                    ? styles.statusSuccess
-                    : paymentState === "Pendiente"
-                      ? styles.statusWarning
-                      : styles.statusDanger),
+                  color: paymentState === "Al dia" ? "#176b36" : paymentState === "Pendiente" ? "#8a5b00" : "#a92323",
+                  backgroundColor: paymentState === "Al dia" ? "#e8f6ee" : paymentState === "Pendiente" ? "#fff4d6" : "#fdecea"
                 }}
               >
                 {paymentState}
               </span>
             </div>
           </div>
-          <div style={styles.quickActions}>
-            <Link to="/alumno/dashboard/nuevo" style={styles.primaryAction}>
+          <div className="quickActions">
+            <Link to="/alumno/dashboard/nuevo" className="primaryAction">
               Registrar pago
             </Link>
-            <Link to="/alumno/dashboard/realizados" style={styles.secondaryAction}>
+            <Link to="/alumno/dashboard/realizados" className="secondaryAction">
               Ver pagos
             </Link>
           </div>
         </div>
 
-        <div style={styles.summaryGrid}>
-          <article style={styles.summaryCard}>
-            <span style={styles.summaryLabel}>Total pagado</span>
-            <strong style={styles.summaryValue}>{formatCurrency(totalPaid)}</strong>
-            <small style={styles.summaryHint}>{paidPayments.length} pagos validados</small>
+        <div className="summaryGrid">
+          <article className="summaryCard">
+            <span className="summaryLabel">Total pagado</span>
+            <strong className="summaryValue">{formatCurrency(totalPaid)}</strong>
+            <small className="summaryHint">{paidPayments.length} pagos validados</small>
           </article>
-          <article style={styles.summaryCard}>
-            <span style={styles.summaryLabel}>Pendiente</span>
-            <strong style={styles.summaryValue}>{formatCurrency(totalPending)}</strong>
-            <small style={styles.summaryHint}>{pendingPayments.length} pagos por revisar</small>
+          <article className="summaryCard">
+            <span className="summaryLabel">Pendiente</span>
+            <strong className="summaryValue">{formatCurrency(totalPending)}</strong>
+            <small className="summaryHint">{pendingPayments.length} pagos por revisar</small>
           </article>
-          <article style={styles.summaryCard}>
-            <span style={styles.summaryLabel}>Proximo vencimiento</span>
-            <strong style={styles.summaryValue}>
+          <article className="summaryCard">
+            <span className="summaryLabel">Proximo vencimiento</span>
+            <strong className="summaryValue">
               {nextPayment ? formatDate(nextPayment.fecha) : "Sin pendientes"}
             </strong>
-            <small style={styles.summaryHint}>
+            <small className="summaryHint">
               {nextPayment ? nextPayment.tipo_pago || "Pago pendiente" : "Todo revisado"}
             </small>
           </article>
-          <article style={styles.summaryCard}>
-            <span style={styles.summaryLabel}>Documentación</span>
-            <strong style={styles.summaryValue}>{paymentDataStatus}</strong>
-            <small style={styles.summaryHint}>Datos de pago y certificado</small>
+          <article className="summaryCard">
+            <span className="summaryLabel">Documentación</span>
+            <strong className="summaryValue">{paymentDataStatus}</strong>
+            <small className="summaryHint">Datos de pago y certificado</small>
           </article>
         </div>
       </section>
 
-      {error && <p style={styles.error}>{error}</p>}
-      {success && <p style={styles.success}>{success}</p>}
+      {error && <p className="msgError">{error}</p>}
+      {success && <p className="msgSuccess">{success}</p>}
 
-      {pendingPayments.length > 0 && (
-        <section style={styles.alertCard}>
-          <strong>Atencion: tienes {pendingPayments.length} pago(s) pendiente(s).</strong>
-          <span>
-            Revisa el importe pendiente y accede a la seccion de pagos para completar o
-            comprobar el estado.
-          </span>
-        </section>
-      )}
-
-      <section style={styles.tabsShell}>
-        <div style={styles.tabsNav} role="tablist" aria-label="Ficha del alumno">
+      <section className="tabsContainer">
+        <div className="tabsNav" role="tablist" aria-label="Ficha del alumno">
           {tabItems.map((tab) => (
             <button
               key={tab.id}
               type="button"
               role="tab"
               aria-selected={activeTab === tab.id}
-              style={{
-                ...styles.tabButton,
-                ...(activeTab === tab.id ? styles.tabButtonActive : {}),
-              }}
+              className={`tabBtn ${activeTab === tab.id ? 'active' : ''}`}
               onClick={() => setActiveTab(tab.id)}
             >
               {tab.label}
@@ -368,27 +335,23 @@ const PerfilSeccion = () => {
           ))}
         </div>
 
-        <div style={styles.tabPanel}>
+        <div className="tabPanel">
         {activeTab === "datos" && (
-        <section style={styles.tabCard}>
-          <div style={styles.header}>
-            <div>
-              <h3 style={styles.cardTitle}>Datos personales</h3>
-              <p style={styles.subtitle}>Consulta y actualiza tus datos de contacto.</p>
-            </div>
+        <section>
+          <div>
+            <h3 style={{ margin: 0, fontSize: "1.2rem" }}>Datos personales</h3>
+            <p style={{ color: "#666", fontSize: "0.9rem", margin: "5px 0 20px" }}>Consulta y actualiza tus datos de contacto.</p>
           </div>
 
-          <form onSubmit={handleSubmit} style={styles.form}>
-            <div style={styles.formGrid}>
+          <form onSubmit={handleSubmit} className="perfilForm">
+            <div className="formGrid">
               <div>
-                <label htmlFor="nombre" style={styles.label}>
-                  Nombre
-                </label>
+                <label htmlFor="nombre" className="perfilLabel">Nombre</label>
                 <input
                   id="nombre"
                   name="nombre"
                   type="text"
-                  style={styles.input}
+                  className="perfilInput"
                   value={formData.nombre}
                   onChange={handleChange}
                   required
@@ -396,14 +359,12 @@ const PerfilSeccion = () => {
               </div>
 
               <div>
-                <label htmlFor="apellidos" style={styles.label}>
-                  Apellidos
-                </label>
+                <label htmlFor="apellidos" className="perfilLabel">Apellidos</label>
                 <input
                   id="apellidos"
                   name="apellidos"
                   type="text"
-                  style={styles.input}
+                  className="perfilInput"
                   value={formData.apellidos}
                   onChange={handleChange}
                   required
@@ -411,28 +372,25 @@ const PerfilSeccion = () => {
               </div>
 
               <div>
-                <label htmlFor="email" style={styles.label}>
-                  Email
-                </label>
+                <label htmlFor="email" className="perfilLabel">Email</label>
                 <input
                   id="email"
                   name="email"
                   type="email"
-                  style={{ ...styles.input, ...styles.readOnlyInput }}
+                  className="perfilInput"
+                  style={{ backgroundColor: "#f2f2f2", cursor: "not-allowed" }}
                   value={formData.email}
                   readOnly
                 />
               </div>
 
               <div>
-                <label htmlFor="telefono" style={styles.label}>
-                  Telefono
-                </label>
+                <label htmlFor="telefono" className="perfilLabel">Telefono</label>
                 <input
                   id="telefono"
                   name="telefono"
                   type="tel"
-                  style={styles.input}
+                  className="perfilInput"
                   value={formData.telefono}
                   onChange={handleChange}
                   required
@@ -440,31 +398,27 @@ const PerfilSeccion = () => {
               </div>
             </div>
 
-            <button type="submit" style={styles.saveButton} disabled={saving}>
+            <button type="submit" className="saveBtn" disabled={saving}>
               {saving ? "Guardando..." : "Guardar cambios"}
             </button>
           </form>
 
-          <div style={styles.divider} />
+          <div style={{ height: "1px", backgroundColor: "#edf0f5", margin: "30px 0" }} />
 
-          <form onSubmit={handlePasswordSubmit} style={styles.form}>
+          <form onSubmit={handlePasswordSubmit} className="perfilForm">
             <div>
-              <h4 style={styles.subsectionTitle}>Cambiar contraseña</h4>
-              <p style={styles.subtitle}>
-                Introduce tu contraseña actual y la nueva para actualizar el acceso.
-              </p>
+              <h4 style={{ margin: 0, fontSize: "1.1rem" }}>Cambiar contraseña</h4>
+              <p style={{ color: "#666", fontSize: "0.9rem", margin: "5px 0 20px" }}>Introduce tu contraseña actual y la nueva para actualizar el acceso.</p>
             </div>
 
-            <div style={styles.formGrid}>
+            <div className="formGrid">
               <div>
-                <label htmlFor="password_actual" style={styles.label}>
-                  Contraseña actual
-                </label>
+                <label htmlFor="password_actual" className="perfilLabel">Contraseña actual</label>
                 <input
                   id="password_actual"
                   name="password_actual"
                   type="password"
-                  style={styles.input}
+                  className="perfilInput"
                   value={passwordForm.password_actual}
                   onChange={handlePasswordChange}
                   required
@@ -472,14 +426,12 @@ const PerfilSeccion = () => {
               </div>
 
               <div>
-                <label htmlFor="password_nueva" style={styles.label}>
-                  Nueva contraseña
-                </label>
+                <label htmlFor="password_nueva" className="perfilLabel">Nueva contraseña</label>
                 <input
                   id="password_nueva"
                   name="password_nueva"
                   type="password"
-                  style={styles.input}
+                  className="perfilInput"
                   value={passwordForm.password_nueva}
                   onChange={handlePasswordChange}
                   minLength="6"
@@ -488,14 +440,12 @@ const PerfilSeccion = () => {
               </div>
 
               <div>
-                <label htmlFor="password_nueva_confirmation" style={styles.label}>
-                  Repetir contraseña
-                </label>
+                <label htmlFor="password_nueva_confirmation" className="perfilLabel">Repetir contraseña</label>
                 <input
                   id="password_nueva_confirmation"
                   name="password_nueva_confirmation"
                   type="password"
-                  style={styles.input}
+                  className="perfilInput"
                   value={passwordForm.password_nueva_confirmation}
                   onChange={handlePasswordChange}
                   minLength="6"
@@ -504,7 +454,7 @@ const PerfilSeccion = () => {
               </div>
             </div>
 
-            <button type="submit" style={styles.secondarySaveButton} disabled={savingPassword}>
+            <button type="submit" className="saveBtn secondarySaveBtn" disabled={savingPassword}>
               {savingPassword ? "Actualizando..." : "Cambiar contraseña"}
             </button>
           </form>
@@ -512,49 +462,46 @@ const PerfilSeccion = () => {
         )}
 
         {activeTab === "pagos" && (
-        <section style={styles.tabCard}>
-          <div style={styles.header}>
-            <div>
-              <h3 style={styles.cardTitle}>Historial de pagos</h3>
-              <p style={styles.subtitle}>Ultimos movimientos registrados.</p>
-            </div>
-            <Link to="/alumno/dashboard/realizados" style={styles.textLink}>
+        <section>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+            <h3 style={{ margin: 0, fontSize: "1.2rem" }}>Historial de pagos</h3>
+            <Link to="/alumno/dashboard/realizados" style={{ color: "#aa2c2c", fontWeight: "bold", textDecoration: "none", fontSize: "0.9rem" }}>
               Ver todos
             </Link>
           </div>
 
-          <div style={styles.tableWrapper}>
-            <table style={styles.table}>
+          <div className="tableWrapper">
+            <table className="perfilTable">
               <thead>
                 <tr>
-                  <th style={styles.th}>Fecha</th>
-                  <th style={styles.th}>Concepto</th>
-                  <th style={styles.th}>Importe</th>
-                  <th style={styles.th}>Metodo</th>
-                  <th style={styles.th}>Estado</th>
+                  <th>Fecha</th>
+                  <th>Concepto</th>
+                  <th>Importe</th>
+                  <th>Metodo</th>
+                  <th>Estado</th>
                 </tr>
               </thead>
               <tbody>
                 {sortedPayments.length === 0 ? (
                   <tr>
-                    <td style={styles.emptyCell} colSpan="5">
-                      Todavia no hay pagos registrados.
-                    </td>
+                    <td colSpan="5" style={{ textAlign: "center", padding: "20px" }}>Todavia no hay pagos registrados.</td>
                   </tr>
                 ) : (
                   sortedPayments.slice(0, 5).map((pago) => (
                     <tr key={pago.id_pago}>
-                      <td style={styles.td}>{formatDate(pago.fecha)}</td>
-                      <td style={styles.td}>{pago.tipo_pago || "Pago"}</td>
-                      <td style={styles.td}>{formatCurrency(pago.importe)}</td>
-                      <td style={styles.td}>{pago.metodo_pago || "No indicado"}</td>
-                      <td style={styles.td}>
-                        <span
-                          style={{
-                            ...styles.paymentBadge,
-                            ...getPaymentStatusStyle(pago.estado),
-                          }}
-                        >
+                      <td>{formatDate(pago.fecha)}</td>
+                      <td>{pago.tipo_pago || "Pago"}</td>
+                      <td>{formatCurrency(pago.importe)}</td>
+                      <td>{pago.metodo_pago || "No indicado"}</td>
+                      <td>
+                        <span style={{
+                           padding: "4px 8px",
+                           borderRadius: "6px",
+                           fontSize: "0.75rem",
+                           fontWeight: "bold",
+                           color: (pago.estado || "").toUpperCase() === "VALIDADO" ? "#176b36" : "#8a5b00",
+                           backgroundColor: (pago.estado || "").toUpperCase() === "VALIDADO" ? "#e8f6ee" : "#fff4d6"
+                        }}>
                           {pago.estado || "PENDIENTE"}
                         </span>
                       </td>
@@ -568,165 +515,49 @@ const PerfilSeccion = () => {
         )}
 
         {activeTab === "academica" && (
-        <section style={styles.tabCard}>
-          <div style={styles.header}>
-            <div>
-              <h3 style={styles.cardTitle}>Información académica</h3>
-              <p style={styles.subtitle}>Grupo, curso y datos de matricula.</p>
-            </div>
-          </div>
-
-          <div style={styles.infoList}>
-            <div style={styles.infoRow}>
-              <span>Curso principal</span>
+        <section>
+          <h3 style={{ margin: 0, fontSize: "1.2rem", marginBottom: "20px" }}>Información académica</h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: "1px solid #f0f2f5" }}>
+              <span style={{ color: "#666" }}>Curso principal</span>
               <strong>{primaryGroup?.curso || primaryGroup?.nivel || "No asignado"}</strong>
             </div>
-            <div style={styles.infoRow}>
-              <span>Grupo</span>
-              <strong>
-                {primaryGroup?.nombre_grupo ||
-                  primaryGroup?.id_grupo ||
-                  "Pendiente de asignacion"}
-              </strong>
-            </div>
-            <div style={styles.infoRow}>
-              <span>Matriculaciones</span>
-              <strong>{grupos.length}</strong>
-            </div>
-            <div style={styles.infoRow}>
-              <span>Estado de matricula</span>
-              <strong>{grupos.length > 0 ? "Activa" : "Sin matricula"}</strong>
+            <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: "1px solid #f0f2f5" }}>
+              <span style={{ color: "#666" }}>Grupo</span>
+              <strong>{primaryGroup?.nombre_grupo || "Pendiente"}</strong>
             </div>
           </div>
-
-          {grupos.length > 0 && (
-            <div style={styles.groupList}>
-              {grupos.map((grupo, index) => (
-                <div
-                  key={grupo.id_alumno_grupo || grupo.id_grupo || index}
-                  style={styles.groupItem}
-                >
-                  <strong>{grupo.nombre_grupo || `Grupo ${grupo.id_grupo || index + 1}`}</strong>
-                  <span>{grupo.curso || grupo.nivel || "Curso no indicado"}</span>
-                </div>
-              ))}
-            </div>
-          )}
         </section>
         )}
 
         {activeTab === "documentacion" && (
-        <section style={styles.tabCard}>
-          <div style={styles.header}>
-            <div>
-              <h3 style={styles.cardTitle}>Documentación</h3>
-              <p style={styles.subtitle}>
-                Gestiona tus datos de pago y sube el certificado bancario.
-              </p>
-            </div>
-          </div>
-
-          <div style={styles.paymentDataSummary}>
-            <div style={styles.infoRow}>
-              <span>Datos de pago</span>
-              <strong>{hasPaymentData ? "Guardados" : "Pendientes"}</strong>
-            </div>
-            <div style={styles.infoRow}>
-              <span>Certificado bancario</span>
-              <strong>{hasBankCertificate ? "Subido" : "No subido"}</strong>
-            </div>
-          </div>
-
+        <section>
+          <h3 style={{ margin: 0, fontSize: "1.2rem", marginBottom: "20px" }}>Documentación</h3>
           <button
             type="button"
-            style={styles.primaryFullButton}
+            className="saveBtn"
             onClick={() => setShowPaymentPanel((current) => !current)}
           >
-            {showPaymentPanel ? "Cerrar datos de pago" : "Entrar a datos de pago"}
+            {showPaymentPanel ? "Cerrar datos de pago" : "Gestionar datos de pago"}
           </button>
 
           {showPaymentPanel && (
-            <form onSubmit={handlePaymentSubmit} style={styles.paymentPanel}>
-              <div>
-                <label htmlFor="titular_cuenta" style={styles.label}>
-                  Titular de la cuenta
-                </label>
-                <input
-                  id="titular_cuenta"
-                  name="titular_cuenta"
-                  type="text"
-                  style={styles.input}
-                  value={paymentForm.titular_cuenta}
-                  onChange={handlePaymentChange}
-                  required
-                />
+            <form onSubmit={handlePaymentSubmit} className="perfilForm" style={{ marginTop: "20px", padding: "15px", backgroundColor: "#f8f9fc", borderRadius: "10px" }}>
+              <div className="formGrid">
+                <div>
+                  <label htmlFor="titular_cuenta" className="perfilLabel">Titular</label>
+                  <input id="titular_cuenta" name="titular_cuenta" type="text" className="perfilInput" value={paymentForm.titular_cuenta} onChange={handlePaymentChange} required />
+                </div>
+                <div>
+                  <label htmlFor="iban" className="perfilLabel">IBAN</label>
+                  <input id="iban" name="iban" type="text" className="perfilInput" value={paymentForm.iban} onChange={handlePaymentChange} required />
+                </div>
               </div>
-
-              <div>
-                <label htmlFor="iban" style={styles.label}>
-                  IBAN
-                </label>
-                <input
-                  id="iban"
-                  name="iban"
-                  type="text"
-                  style={styles.input}
-                  value={paymentForm.iban}
-                  onChange={handlePaymentChange}
-                  placeholder="ES00 0000 0000 0000 0000 0000"
-                  required
-                />
-              </div>
-
-              <div>
-                <label htmlFor="entidad_bancaria" style={styles.label}>
-                  Entidad bancaria
-                </label>
-                <input
-                  id="entidad_bancaria"
-                  name="entidad_bancaria"
-                  type="text"
-                  style={styles.input}
-                  value={paymentForm.entidad_bancaria}
-                  onChange={handlePaymentChange}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="certificado_bancario" style={styles.label}>
-                  Certificado bancario
-                </label>
-                <input
-                  id="certificado_bancario"
-                  name="certificado_bancario"
-                  type="file"
-                  style={styles.input}
-                  accept=".pdf,.jpg,.jpeg,.png"
-                  onChange={handlePaymentChange}
-                />
-                <small style={styles.fieldHint}>
-                  Formatos permitidos: PDF, JPG o PNG. Maximo 4 MB.
-                </small>
-              </div>
-
-              <button
-                type="submit"
-                style={styles.saveButton}
-                disabled={savingPaymentData}
-              >
-                {savingPaymentData ? "Guardando..." : "Guardar datos de pago"}
+              <button type="submit" className="saveBtn" disabled={savingPaymentData}>
+                {savingPaymentData ? "Guardando..." : "Guardar datos"}
               </button>
             </form>
           )}
-
-          <div style={styles.observationBox}>
-            <strong>Observaciones</strong>
-            <p>
-              {hasPaymentData
-                ? `La cuenta registrada termina en ${alumnoData?.iban?.slice(-4) || "----"}.`
-                : "Todavia no hay datos de pago guardados para este alumno."}
-            </p>
-          </div>
         </section>
         )}
         </div>
@@ -736,402 +567,3 @@ const PerfilSeccion = () => {
 };
 
 export default PerfilSeccion;
-
-const styles = {
-  page: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "20px",
-    marginTop: "20px",
-  },
-  heroCard: {
-    background: "white",
-    padding: "24px",
-    borderRadius: "12px",
-    boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
-    border: "1px solid #edf0f5",
-  },
-  profileHeader: {
-    display: "flex",
-    alignItems: "center",
-    gap: "18px",
-    flexWrap: "wrap",
-    marginBottom: "22px",
-  },
-  avatar: {
-    width: "76px",
-    height: "76px",
-    borderRadius: "12px",
-    display: "grid",
-    placeItems: "center",
-    backgroundColor: "#aa2c2c",
-    color: "white",
-    fontSize: "1.45rem",
-    fontWeight: "800",
-    flex: "0 0 auto",
-  },
-  profileInfo: {
-    flex: "1 1 280px",
-    minWidth: 0,
-  },
-  sectionLabel: {
-    margin: 0,
-    color: "#aa2c2c",
-    textTransform: "uppercase",
-    letterSpacing: "0.08em",
-    fontSize: "0.78rem",
-    fontWeight: "800",
-  },
-  profileMeta: {
-    display: "flex",
-    gap: "8px",
-    flexWrap: "wrap",
-    marginTop: "12px",
-  },
-  metaPill: {
-    display: "inline-flex",
-    alignItems: "center",
-    minHeight: "30px",
-    padding: "6px 10px",
-    borderRadius: "8px",
-    backgroundColor: "#f5f7fb",
-    color: "#373737",
-    fontSize: "0.86rem",
-    fontWeight: "700",
-  },
-  quickActions: {
-    display: "flex",
-    gap: "10px",
-    flexWrap: "wrap",
-  },
-  primaryAction: {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: "42px",
-    padding: "10px 14px",
-    borderRadius: "8px",
-    backgroundColor: "#aa2c2c",
-    color: "white",
-    textDecoration: "none",
-    fontWeight: "800",
-  },
-  secondaryAction: {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: "42px",
-    padding: "10px 14px",
-    borderRadius: "8px",
-    backgroundColor: "#f5f7fb",
-    color: "#333",
-    textDecoration: "none",
-    fontWeight: "800",
-    border: "1px solid #e2e6ee",
-  },
-  summaryGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-    gap: "14px",
-  },
-  summaryCard: {
-    backgroundColor: "#f8f9fc",
-    border: "1px solid #eceff4",
-    borderRadius: "10px",
-    padding: "16px",
-    minHeight: "122px",
-  },
-  summaryLabel: {
-    display: "block",
-    color: "#6b7280",
-    fontWeight: "700",
-    fontSize: "0.86rem",
-    marginBottom: "10px",
-  },
-  summaryValue: {
-    display: "block",
-    color: "#222",
-    fontSize: "1.35rem",
-    lineHeight: "1.2",
-  },
-  summaryHint: {
-    display: "block",
-    color: "#707783",
-    marginTop: "10px",
-    lineHeight: "1.35",
-  },
-  tabsShell: {
-    background: "white",
-    borderRadius: "12px",
-    boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
-    border: "1px solid #edf0f5",
-    overflow: "hidden",
-    marginTop: "-4px",
-  },
-  tabsNav: {
-    display: "flex",
-    gap: "6px",
-    padding: "12px 12px 0",
-    backgroundColor: "#f8f9fc",
-    borderBottom: "1px solid #edf0f5",
-    overflowX: "auto",
-  },
-  tabButton: {
-    minHeight: "44px",
-    padding: "10px 14px",
-    border: "1px solid transparent",
-    borderBottom: "none",
-    borderRadius: "8px 8px 0 0",
-    backgroundColor: "transparent",
-    color: "#4b5563",
-    cursor: "pointer",
-    fontWeight: "800",
-    whiteSpace: "nowrap",
-  },
-  tabButtonActive: {
-    backgroundColor: "white",
-    color: "#aa2c2c",
-    borderColor: "#edf0f5",
-    boxShadow: "0 -1px 0 white inset",
-  },
-  tabPanel: {
-    padding: "24px",
-  },
-  tabCard: {
-    background: "white",
-  },
-  card: {
-    background: "white",
-    padding: "24px",
-    borderRadius: "12px",
-    boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
-    border: "1px solid #edf0f5",
-  },
-  header: {
-    display: "flex",
-    justifyContent: "space-between",
-    gap: "16px",
-    alignItems: "flex-start",
-    marginBottom: "18px",
-  },
-  title: {
-    margin: 0,
-    color: "#2b2b2b",
-    fontSize: "2rem",
-    lineHeight: "1.15",
-    wordBreak: "break-word",
-  },
-  cardTitle: {
-    margin: 0,
-    color: "#2b2b2b",
-    fontSize: "1.28rem",
-  },
-  subtitle: {
-    margin: "8px 0 0",
-    color: "#666",
-    lineHeight: "1.45",
-  },
-  subsectionTitle: {
-    margin: 0,
-    color: "#333",
-    fontSize: "1.05rem",
-  },
-  form: {
-    marginTop: "20px",
-  },
-  formGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-    gap: "18px",
-  },
-  label: {
-    display: "block",
-    marginBottom: "8px",
-    fontWeight: "bold",
-    color: "#333",
-  },
-  input: {
-    width: "100%",
-    padding: "11px",
-    borderRadius: "8px",
-    border: "1px solid #ccc",
-    boxSizing: "border-box",
-    fontSize: "1rem",
-  },
-  readOnlyInput: {
-    backgroundColor: "#f2f2f2",
-    color: "#666",
-    cursor: "not-allowed",
-  },
-  saveButton: {
-    marginTop: "22px",
-    padding: "12px 20px",
-    backgroundColor: "#aa2c2c",
-    color: "white",
-    border: "none",
-    borderRadius: "8px",
-    cursor: "pointer",
-    fontWeight: "bold",
-  },
-  secondarySaveButton: {
-    marginTop: "22px",
-    padding: "12px 20px",
-    backgroundColor: "#343a46",
-    color: "white",
-    border: "none",
-    borderRadius: "8px",
-    cursor: "pointer",
-    fontWeight: "bold",
-  },
-  divider: {
-    height: "1px",
-    backgroundColor: "#edf0f5",
-    margin: "24px 0",
-  },
-  alertCard: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "6px",
-    backgroundColor: "#fff7e6",
-    color: "#7a4d00",
-    padding: "14px 16px",
-    borderRadius: "10px",
-    border: "1px solid #f3d08a",
-    lineHeight: "1.45",
-  },
-  infoList: {
-    display: "grid",
-    gap: "12px",
-  },
-  infoRow: {
-    display: "flex",
-    justifyContent: "space-between",
-    gap: "16px",
-    alignItems: "center",
-    padding: "12px 0",
-    borderBottom: "1px solid #edf0f5",
-    color: "#666",
-  },
-  groupList: {
-    display: "grid",
-    gap: "10px",
-    marginTop: "18px",
-  },
-  groupItem: {
-    display: "flex",
-    justifyContent: "space-between",
-    gap: "12px",
-    padding: "12px",
-    borderRadius: "8px",
-    backgroundColor: "#f8f9fc",
-    border: "1px solid #eceff4",
-  },
-  textLink: {
-    color: "#aa2c2c",
-    fontWeight: "800",
-    textDecoration: "none",
-    whiteSpace: "nowrap",
-  },
-  tableWrapper: {
-    overflowX: "auto",
-  },
-  table: {
-    width: "100%",
-    borderCollapse: "collapse",
-    minWidth: "620px",
-  },
-  th: {
-    textAlign: "left",
-    padding: "12px 10px",
-    color: "#6b7280",
-    fontSize: "0.84rem",
-    borderBottom: "1px solid #e5e7eb",
-    whiteSpace: "nowrap",
-  },
-  td: {
-    padding: "13px 10px",
-    color: "#333",
-    borderBottom: "1px solid #f0f2f5",
-    whiteSpace: "nowrap",
-  },
-  emptyCell: {
-    padding: "18px 10px",
-    color: "#666",
-    textAlign: "center",
-  },
-  paymentBadge: {
-    display: "inline-flex",
-    alignItems: "center",
-    minHeight: "28px",
-    padding: "5px 9px",
-    borderRadius: "8px",
-    fontSize: "0.78rem",
-    fontWeight: "800",
-  },
-  statusSuccess: {
-    backgroundColor: "#e8f6ee",
-    color: "#176b36",
-  },
-  statusWarning: {
-    backgroundColor: "#fff4d6",
-    color: "#8a5b00",
-  },
-  statusDanger: {
-    backgroundColor: "#fdecea",
-    color: "#a92323",
-  },
-  paymentDataSummary: {
-    display: "grid",
-    gap: "4px",
-    marginBottom: "18px",
-  },
-  primaryFullButton: {
-    width: "100%",
-    minHeight: "44px",
-    padding: "12px 16px",
-    backgroundColor: "#aa2c2c",
-    color: "white",
-    border: "none",
-    borderRadius: "8px",
-    cursor: "pointer",
-    fontWeight: "800",
-  },
-  paymentPanel: {
-    display: "grid",
-    gap: "16px",
-    marginTop: "18px",
-    padding: "16px",
-    backgroundColor: "#f8f9fc",
-    border: "1px solid #eceff4",
-    borderRadius: "10px",
-  },
-  fieldHint: {
-    display: "block",
-    marginTop: "8px",
-    color: "#6b7280",
-    lineHeight: "1.35",
-  },
-  observationBox: {
-    marginTop: "18px",
-    padding: "14px",
-    backgroundColor: "#fffafa",
-    border: "1px solid #f0d1d1",
-    borderRadius: "8px",
-    color: "#4b5563",
-    lineHeight: "1.5",
-  },
-  error: {
-    backgroundColor: "#fdecea",
-    color: "#a92323",
-    padding: "12px",
-    borderRadius: "8px",
-    margin: 0,
-  },
-  success: {
-    backgroundColor: "#eaf8ef",
-    color: "#176b36",
-    padding: "12px",
-    borderRadius: "8px",
-    margin: 0,
-  },
-};

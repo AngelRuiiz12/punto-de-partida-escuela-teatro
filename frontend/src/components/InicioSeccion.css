@@ -1,0 +1,124 @@
+.inicioCard {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.08);
+    margin-top: 20px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(170, 44, 44, 0.12);
+}
+
+.inicioHeader {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.sectionLabel {
+    margin: 0;
+    color: #aa2c2c;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.inicioTitle {
+    margin: 8px 0 8px;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    color: #2b2b2b;
+}
+
+.inicioSubtitle {
+    margin: 0;
+    color: #6f6f6f;
+    font-size: 0.95rem;
+}
+
+.statusBadge {
+    background-color: #fdecea;
+    color: #aa2c2c;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 0.8rem;
+    width: fit-content;
+}
+
+.infoGrid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+}
+
+.infoItem {
+    background: #f8f8fb;
+    border: 1px solid #eceff4;
+    border-radius: 18px;
+    padding: 18px;
+    min-height: 100px;
+}
+
+.itemLabel {
+    display: block;
+    font-size: 0.85rem;
+    color: #7d7d7d;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.itemValue {
+    display: block;
+    font-size: 1.05rem;
+    color: #242424;
+    line-height: 1.4;
+}
+
+.lastPaymentContainer {
+    margin-top: 22px;
+    background: linear-gradient(135deg, #fff2f0, #fff9f7);
+    border: 1px solid #ffd6cf;
+    border-radius: 18px;
+    padding: 20px;
+}
+
+.lastPaymentLabel {
+    margin: 0;
+    font-weight: 700;
+    color: #aa2c2c;
+    font-size: 0.95rem;
+}
+
+.lastPaymentText {
+    margin: 10px 0 0;
+    color: #4f4f4f;
+    line-height: 1.6;
+}
+
+.smallText {
+    font-size: 0.8rem;
+    margin-bottom: 5px;
+}
+
+/* Escritorio */
+@media (min-width: 768px) {
+    .inicioCard {
+        padding: 28px;
+    }
+
+    .inicioHeader {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    .inicioTitle {
+        font-size: 2rem;
+    }
+
+    .infoGrid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+}
