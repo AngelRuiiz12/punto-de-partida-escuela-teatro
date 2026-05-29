@@ -1,0 +1,171 @@
+.pagosContainer {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    margin-top: 20px;
+}
+
+.pagosTitle {
+    margin-top: 0;
+    font-size: 1.5rem;
+    color: #333;
+}
+
+.pagosList {
+    margin-top: 20px;
+    min-height: 200px;
+}
+
+/* Cada registro de pago - Formato Tarjeta (Móvil y Tablet) */
+.pagoItem {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px;
+    background-color: #fff;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    transition: all 0.2s;
+}
+
+.pagoItem:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.pagoHeader {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.pagoSubtext {
+    font-size: 0.85rem;
+    color: #777;
+    margin-top: 4px;
+}
+
+.pagoDataRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f9f9f9;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+}
+
+.pagoDataRow:last-of-type {
+    border-bottom: none;
+}
+
+.pagoLabel {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #333;
+}
+
+.importeText {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #aa2c2c;
+}
+
+.statusBadge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-align: center;
+    width: fit-content;
+}
+
+/* Spinner */
+.spinnerContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+
+.spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #aa2c2c;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 10px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Paginación */
+.paginationList {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 10px;
+    flex-wrap: wrap;
+}
+
+.paginationBtn {
+    padding: 8px 16px;
+    border: 1px solid #ccc;
+    font-size: 0.9rem;
+    border-radius: 6px;
+    cursor: pointer;
+    background-color: white;
+    transition: 0.2s;
+}
+
+/* TABLET (768px+) */
+@media (min-width: 768px) {
+    .pagosContainer {
+        padding: 25px;
+    }
+    
+    .pagoItem {
+        padding: 20px;
+    }
+}
+
+/* ESCRITORIO (1024px+) */
+@media (min-width: 1024px) {
+    .pagosContainer {
+        padding: 30px;
+    }
+
+    .pagoItem {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr 1fr 0.8fr;
+        align-items: center;
+        flex-direction: row;
+        gap: 20px;
+        margin-bottom: 10px;
+    }
+
+    .pagoHeader {
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-bottom: 0;
+    }
+
+    .pagoDataRow {
+        display: block;
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-bottom: 0;
+    }
+
+    .pagoLabel {
+        display: block;
+    }
+}

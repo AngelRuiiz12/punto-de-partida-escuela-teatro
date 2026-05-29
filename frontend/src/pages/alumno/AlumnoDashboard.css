@@ -1,0 +1,182 @@
+/* Contenedor principal */
+.alumnoContainer {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background-color: #f2f2f2;
+}
+
+/* Cabecera para móvil */
+.mobileHeader {
+  display: flex;
+  align-items: center;
+  background-color: #aa2c2c;
+  color: white;
+  padding: 10px 15px;
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.menuToggle {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  margin-right: 15px;
+}
+
+.mobileHeaderTitle {
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+/* Sidebar (Menú lateral) */
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 280px;
+  max-width: 80%;
+  height: 100vh;
+  background-color: #aa2c2c;
+  color: white;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  z-index: 1200;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease-in-out;
+}
+
+.sidebar.open {
+  transform: translateX(0);
+}
+
+.sidebarTitle {
+  font-size: 1.2rem;
+  margin-bottom: 20px;
+  text-align: center;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebarNav {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+/* Enlaces del menú */
+.alumnoNavLink {
+  background-color: transparent;
+  text-decoration: none;
+  color: white;
+  text-align: left;
+  padding: 12px;
+  margin-top: 5px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+  display: flex;
+  align-items: center;
+}
+
+.alumnoNavLink:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.alumnoNavLink.active {
+  background-color: rgba(255, 255, 255, 0.25);
+  font-weight: 700;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Overlay (fondo oscuro) */
+.sidebarOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.5);
+  z-index: 1150;
+}
+
+/* Área de contenido principal */
+.content {
+  flex-grow: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.mainTitle {
+  margin-top: 0;
+  color: #333;
+  font-size: 1.5rem;
+}
+
+/* Botón cerrar sesión */
+.logoutBtn {
+  background: #e74c3c;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navIcon {
+  margin-right: 10px;
+}
+
+/* MEDIA QUERY: Escritorio */
+@media (min-width: 768px) {
+  .alumnoContainer {
+    flex-direction: row;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .mobileHeader {
+    display: none; /* Ocultamos cabecera móvil */
+  }
+
+  .sidebar {
+    position: sticky;
+    transform: translateX(0); 
+    width: 250px;
+    min-width: 250px;
+    max-width: 250px;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .sidebarOverlay {
+    display: none; /* Sin overlay en escritorio */
+  }
+
+  .sidebarTitle {
+    margin-bottom: 30px;
+  }
+
+  .content {
+    padding: 40px;
+  }
+
+  .mainTitle {
+    font-size: 2rem;
+  }
+}
