@@ -1,24 +1,42 @@
-<p align="center"><img src="logo.png" alt="Logo punto de partida"></p>
+# 🎭 Punto de Partida - Escuela de Teatro
 
-# Sistema pagos punto de partida FFE GS01
+Aplicación web full-stack completa desarrollada para optimizar y gestionar las operaciones diarias, las inscripciones de alumnos y los horarios de una escuela de teatro. Este proyecto fue construido durante mi periodo de prácticas profesionales como parte del Grado Superior en Desarrollo de Aplicaciones Web (DAW).
 
-Esto es un sistema de pagos desarollado por el grupo GS01 de practicas en Zaitec para la escuela "Punto de partida".
+---
 
-El backend está desarrollado en Laravel con PHP con una base de datos PostgreSQL.
+## 🚀 Características Principales
 
-El frontend está hecho con React + Vite.
+- **Frontend Dinámico:** Interfaz de usuario responsiva para la consulta de cursos, registro de estudiantes y gestión de horarios.
+- **API REST Robusta:** Lógica de negocio en el lado del servidor para la gestión segura de peticiones, validación de datos y operaciones del sistema.
+- **Gestión de Datos Relacionales:** Arquitectura de base de datos bien estructurada y diseñada para mantener una estricta integridad de los datos de alumnos, clases e instructores.
+- **Entorno Contenedorizado:** Configuración completamente dockerizada para un despliegue de desarrollo local rápido, fiable y consistente.
 
-# Proceso de instalación para el sistema entero (backend + frontend) en windows
+---
 
-1. Instala XAMPP (No tienes que arrancarlo, solo tenerlo instalado)
-2. Instala composer
-3. Instala docker (para desarrollo local)
-4. En el fichero `php.ini` (carpeta xampp/php) quita el `;` de las extensiones `pdo_pgsql` y `pgsql` para activarlos
-5. Crea una copia del fichero (raíz de la carpeta backend) `.env.example` llamado `.env` e introduce una clave generada de AES128 (con ChatGPT para local si quieres) para `APP_KEY` e introduce los valores correctos para las opciones de la base de datos
-6. Arranca los contenedores (raíz de la carpeta backend) del compose con `docker compose up -d`.
-7. Instala las dependencias (raíz de la carpeta backend) con `composer install` (esto puede tardar un rato la primera vez).
-8. Ejecuta las migraciones (raíz de la carpeta backend) para crear las tablas iniciales en tu BD local con `php artisan migrate`.
-9. Ejecuta la aplicación con `php artisan serve` (raíz de la carpeta backend).
-10. Instala las dependencias de React con `npm install` (raíz de la carpeta frontend).
-11. Crea una copia del fichero .env.example (raíz de la carpeta frontend) y cambia los valores si es necesario.
-12. Arranca el frontend con `npm run dev` (raíz de la carpeta frontend).
+## 🛠️ Stack Tecnológico
+
+### Backend y API
+- **Lenguaje:** PHP
+- **Framework:** Laravel
+- **Arquitectura:** API REST
+
+### Frontend
+- **Lenguaje:** JavaScript (ES6+)
+- **Librería:** React
+- **Estilos:** CSS (Tailwind CSS / daisyUI)
+
+### Base de Datos y DevOps
+- **Base de Datos:** PostgreSQL / Supabase
+- **Contenedores:** Docker
+- **Control de Versiones:** Git y GitHub
+
+---
+
+## 📊 Arquitectura de la Base de Datos
+
+El esquema de la base de datos relacional fue diseñado utilizando **PostgreSQL**, enfocándose en la normalización, la optimización de consultas y modelos sólidos de entidad-relación para gestionar:
+- Inscripciones de estudiantes y autenticación de usuarios.
+- Catálogos de cursos, horarios y talleres de teatro.
+- Asignación de profesores y gestión de aulas.
+
+---
